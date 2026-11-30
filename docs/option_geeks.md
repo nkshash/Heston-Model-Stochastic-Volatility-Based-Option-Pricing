@@ -2,9 +2,7 @@
 
 This note accompanies `optiongreeks.ipynb`. It explains the financial meaning of Delta, Gamma, Theta, Vega, and the volatility smile, and how to read the notebook's corresponding figures.
 
-## Notebook
 
-The Python notebook is available [here](C:/Users/mishr/Downloads/python_code/notebook/optiongreeks.ipynb). The figures below are exported from its saved outputs:
 
 ## Dataset and source
 
