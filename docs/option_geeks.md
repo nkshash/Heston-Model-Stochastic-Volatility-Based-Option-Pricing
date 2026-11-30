@@ -1,12 +1,12 @@
 # Option Greeks and the Volatility Smile
 
-This note accompanies ![`optiongreeks.ipynb`](../notebook/optiongreeks.ipynb). It explains the financial meaning of Delta, Gamma, Theta, Vega, and the volatility smile, and how to read the notebook's corresponding figures.
+This note accompanies [`optiongreeks.ipynb`](../notebook/optiongreeks.ipynb). It explains the financial meaning of Delta, Gamma, Theta, Vega, and the volatility smile, and how to read the notebook's corresponding figures.
 
 
 
 ## Dataset and source
 
-The notebook uses ![`optionnifty_26thnov_call_put_optionprice_08thdec_expiry.csv`](../data/optionnifty_26thnov_call_put_optionprice_08thdec_expiry.csv). It contains one row per strike with call (`CE`) and put (`PE`) traded prices, implied volatilities, and Greeks (Delta, Gamma, Theta, and Vega). The filename indicates the NIFTY observations are from 26 November for contracts expiring on 8 December.
+The notebook uses [`optionnifty_26thnov_call_put_optionprice_08thdec_expiry.csv`](../data/optionnifty_26thnov_call_put_optionprice_08thdec_expiry.csv). It contains one row per strike with call (`CE`) and put (`PE`) traded prices, implied volatilities, and Greeks (Delta, Gamma, Theta, and Vega). The filename indicates the NIFTY observations are from 26 November for contracts expiring on 8 December.
 
 The option market data was sourced from NSE historical derivatives bhavcopy data, downloaded through the [NSE F&O reports page](https://www.nseindia.com/all-reports-derivatives), then arranged into this CSV for the notebook. The CSV is a prepared analysis file rather than the original bhavcopy: its `Trade Price` fields represent the option prices used in the analysis, while the implied volatility and Greek columns are included for comparison with the Black–Scholes calculations. The CSV does not include a separate provenance field or intraday timestamp, so it should be treated as an end-of-day dataset for the stated date and expiry.
 
