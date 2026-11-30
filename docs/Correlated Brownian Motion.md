@@ -1,10 +1,8 @@
 # Correlated Brownian Motion and Stochastic Volatility
 
-This README accompanies [`Correlatated_brownian_motion.ipynb`](C:/Users/mishr/Downloads/python_code/notebook/Correlatated_brownian_motion.ipynb). It covers only the model theory and the notebook's figures; it does not describe the implementation.
-
 ## Model theory
 
-The notebook illustrates the Heston stochastic-volatility model. In this model, the asset price is driven by a Brownian shock, while its instantaneous variance evolves randomly and tends to return toward a long-run level:
+The  [Correlated Brownian Motion](../notebook/Correlated_brownian_motion.ipynb) notebook illustrates the Heston stochastic-volatility model. In this model, the asset price is driven by a Brownian shock, while its instantaneous variance evolves randomly and tends to return toward a long-run level:
 
 ```text
 dSₜ = μ Sₜ dt + √vₜ Sₜ dWₛ
@@ -22,7 +20,7 @@ Stochastic volatility differs from a constant-volatility model because future vo
 
 ### Multiple correlated asset-price and volatility paths
 
-[Open the multiple-path figure](images/correlated_brownian_multiple_paths.png)
+
 
 ![Multiple asset-price and volatility paths](images/correlated_brownian_multiple_paths.png)
 
@@ -30,7 +28,7 @@ The upper panel shows ten possible asset-price paths over one year; the lower pa
 
 ### Positive correlation between price and volatility shocks
 
-[Open the positive-correlation figure](images/correlation_positive.png)
+
 
 ![Asset-price and volatility paths with positive correlation](images/correlation_positive.png)
 
@@ -38,7 +36,7 @@ This single-path illustration uses `ρ = +0.70`. Positive correlation means that
 
 ### Negative correlation between price and volatility shocks
 
-[Open the negative-correlation figure](images/correlation_negative.png)
+
 
 ![Asset-price and volatility paths with negative correlation](images/correlation_negative.png)
 
