@@ -14,7 +14,7 @@ dW₁ dW₂ = ρdt
 
 ## What the notebook's functions represent
 
-The notebook has two pricing approaches:
+The [Heston Price](../notebook/heston_price.ipynb)notebook has two pricing approaches:
 
 - **Path simulation:** `heston_simulation` produces Monte Carlo paths for asset prices and variance. `price_european_option_call` and `price_european_option_put` calculate discounted terminal payoffs and report their sample mean and standard error. The standard error measures Monte Carlo sampling uncertainty; an approximate 95% interval is the estimate plus or minus `1.96` standard errors.
 - **Characteristic-function pricing:** `heston_cf` evaluates the Heston characteristic function of the log terminal asset price. `heston_probabilities` numerically integrates two real-valued Fourier integrands to obtain risk-neutral probabilities, then combines them into a call price. The put price follows from put–call parity.
@@ -57,33 +57,33 @@ The notebook calls `quad` twice, once for each probability integral, over `[0, �
 
 ### Simulated Heston asset and volatility paths
 
-![Heston asset-price and volatility paths](images/heston_asset_variance_paths.png)
+![Heston asset-price and volatility paths](../results/heston_asset_variance_paths.png)
 
 The upper panel shows ten simulated asset-price paths. The lower panel shows the matching volatility paths, calculated as the square root of variance. Matching colors pair each asset path with its volatility path. The paths share the same starting values but diverge under correlated random shocks.
 
 ### One paired asset and volatility path
 
-![One Heston asset-price and volatility path](images/heston_single_path.png)
+![One Heston asset-price and volatility path](../results/heston_single_path.png)
 
 This figure isolates one path from the simulated set. It illustrates that volatility changes over time and co-moves with the asset price according to the model's correlation parameter; one random path is not a forecast of future market behavior.
 
 ### Monte Carlo call-price convergence
 
-![Monte Carlo Heston call-price convergence](images/heston_mc_convergence.png)
+![Monte Carlo Heston call-price convergence](../results/heston_mc_convergence.png)
 
 The green curve is the estimated call price as the number of paths increases; the blue and red curves show approximate 95% bounds based on Monte Carlo standard error. More paths generally reduce sampling uncertainty, though individual estimates need not move steadily toward a limiting value.
 
 ### Constant-variance limiting case
 
-![Monte Carlo convergence when volatility is constant](images/heston_constant_vol_limit.png)
+![Monte Carlo convergence when volatility is constant](../results/heston_constant_vol_limit.png)
 
 Setting vol-of-vol `ξ` to zero and the long-run variance equal to initial variance removes stochastic variation in volatility. In this limiting case, the Heston simulation reduces to constant-volatility Black–Scholes dynamics. The dashed analytical Black–Scholes price provides a benchmark for the Monte Carlo estimates.
 
 ### Monte Carlo and Fourier-price comparison
 
-![Monte Carlo convergence and Fourier reference price](images/heston_fourier_vs_mc.png)
+![Monte Carlo convergence and Fourier reference price](../results/heston_fourier_vs_mc.png)
 
-This figure compares Monte Carlo estimates with a horizontal reference from the Heston characteristic-function integral. Interpret the comparison cautiously: the notebook's Monte Carlo simulation uses vol-of-vol `ξ = 0.30`, while the parameter tuple passed to `heston_probabilities` uses `sigma = 0.20` (the initial volatility) in the vol-of-vol position. For a like-for-like comparison, that tuple should use `ξ = 0.30`. The plotted reference is a Heston Fourier price, although the figure legend currently labels it as a Black–Scholes price.
+This figure compares Monte Carlo estimates with the Heston characteristic-function price. The Fourier calculation now uses vol-of-vol `ξ = 0.30`, matching the Monte Carlo simulation. Its horizontal reference is labeled “Heston Fourier price.” The remaining differences between the estimates reflect Monte Carlo sampling error and numerical discretization.
 
 ## Further reading
 
