@@ -65,7 +65,7 @@ The upper panel shows ten simulated asset-price paths. The lower panel shows the
 
 ![One Heston asset-price and volatility path](../results/heston_single_path.png)
 
-This figure isolates one path from the simulated set. It illustrates that volatility changes over time and co-moves with the asset price according to the model's correlation parameter; one random path is not a forecast of future market behavior.
+This figure isolates one path from the simulated set. It illustrates that volatility changes over time and co-moves with the asset price according to the model's negative correlation parameter; one random path is not a forecast of future market behavior.
 
 ### Monte Carlo call-price convergence
 
