@@ -1,6 +1,7 @@
 # Monte Carlo Option Pricing
 
-It describes a Monte Carlo estimate of a European call price when the underlying follows geometric Brownian motion.
+It describes a Monte Carlo estimate of a European call price when the underlying follows geometric Brownian motion present in [Monte Carlo simulation](../notebook/monte_carlo.ipynb) notebook.
+
 
 ## Model assumptions
 
