@@ -1,4 +1,4 @@
-# Monte Carlo Option Pricing: Theory and Figures
+# Monte Carlo Option Pricing
 
 It describes a Monte Carlo estimate of a European call price when the underlying follows geometric Brownian motion.
 
@@ -60,33 +60,31 @@ This interval describes Monte Carlo sampling uncertainty under the model assumpt
 
 ### Simulated geometric Brownian motion paths
 
-[Open the simulated paths image](images/mc_gbm_paths.png)
 
-![Monte Carlo simulation of geometric Brownian motion paths](images/mc_gbm_paths.png)
+![Monte Carlo simulation of geometric Brownian motion paths](../results/mc_gbm_paths.png)
 
 The chart shows ten illustrative one-year paths starting from the same initial price. Paths diverge over time because each experiences different random shocks. The fan of possible outcomes illustrates why an option value depends on the distribution of future prices rather than on a single forecast path.
 
 ### Monte Carlo price convergence — 1,000 time steps
 
-[Open the 1,000-step convergence image](images/mc_convergence_1000_steps.png)
 
-![Monte Carlo convergence using 1,000 time steps](images/mc_convergence_1000_steps.png)
+
+![Monte Carlo convergence using 1,000 time steps](../results/mc_convergence_1000_steps.png)
 
 The estimated call price is shown against the number of simulated paths, together with approximate 95% confidence bounds and a Black–Scholes benchmark for the same model assumptions. As the path count increases, the estimate generally stabilizes and the confidence interval narrows. Finite-sample estimates need not move monotonically toward the benchmark.
 
 ### Monte Carlo price convergence — 10,000 time steps
 
-[Open the 10,000-step convergence image](images/mc_convergence_10000_steps.png)
 
-![Monte Carlo convergence using 10,000 time steps](images/mc_convergence_10000_steps.png)
+![Monte Carlo convergence using 10,000 time steps](../results/mc_convergence_10000_steps.png)
 
 This second convergence figure shows the same statistical idea with a finer time grid. Since geometric Brownian motion has an exact time-step transition, finer steps are not needed to represent the terminal distribution for this European option when exact transitions are used. The path count primarily controls Monte Carlo sampling error; the figure is useful for illustrating the separate choices of time resolution and simulation count.
 
 ### Absolute pricing error
 
-[Open the pricing error image](images/mc_pricing_error.png)
 
-![Absolute Monte Carlo pricing error against path count](images/mc_pricing_error.png)
+
+![Absolute Monte Carlo pricing error against path count](../results/mc_pricing_error.png)
 
 The chart compares absolute deviation from the Black–Scholes benchmark with the number of paths, using logarithmic axes. Monte Carlo error is random, so it can rise or fall between sample sizes. Its typical scale decreases approximately as `1/√M`; doubling accuracy therefore generally requires roughly four times as many independent paths.
 
