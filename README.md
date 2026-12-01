@@ -82,7 +82,7 @@ This note explains the `heston_cf` and `heston_price` functions used to calculat
 
 #### 1. Model theory
 
-Under the risk-neutral measure, the underlying price \(S_t\) and instantaneous variance \(v_t\) are modeled as
+Under the risk-neutral measure, the underlying price $\(S_t\)$ and instantaneous variance $\(v_t\)$ are modeled as
 
 $[
 dS_t = (r-q)S_t\,dt + \sqrt{v_t}S_t\,dW_t^S,
@@ -96,25 +96,25 @@ $[
 dW_t^S\,dW_t^v = \rho\,dt.
 \]$
 
-Here, \(r\) is the continuously compounded risk-free rate, \(q\) is the continuous dividend yield, and the parameter vector is
+Here, $\(r\)$ is the continuously compounded risk-free rate, $\(q\)$ is the continuous dividend yield, and the parameter vector is
 
 $[
 (v_0,\kappa,\theta,\sigma,\rho),
 \]$
 
-where \(v_0\) is the initial variance, \(\kappa\) is the speed at which variance reverts toward its long-run level, \(\theta\), \(\sigma\) is the volatility of variance, and \(\rho\) is the correlation between the price and variance shocks. The input `T` is time to expiry in years.
+where $\(v_0\)$ is the initial variance, $\(\kappa\)$ is the speed at which variance reverts toward its long-run level, $\(\theta\)$, $\(\sigma\)$ is the volatility of variance, and $\(\rho\)$ is the correlation between the price and variance shocks. The input `T` is time to expiry in years.
 
 #### 2. `heston_cf`: characteristic function
 
 The characteristic function of the log price at expiry is
 
-$[
+$\[
 \phi(u) = \mathbb{E}\!\left[e^{iu\log S_T}\right],
 \]$
 
 where \(u\) can be real or complex. The Heston model has a closed-form expression
 
-$[
+$\[
 \phi(u) = \exp\!\left(C(u,T) + D(u,T)v_0\right).
 \]$
 
@@ -151,11 +151,11 @@ def heston_cf(u, S, T, r, q, params):
 
 #### Meaning of the calculations
 
-- `iu = 1j * u` forms \(iu\), the Fourier argument used in the characteristic function.
+- `iu = 1j * u` forms $\(iu\)$, the Fourier argument used in the characteristic function.
 - `b` and `d` are intermediate terms derived from the variance dynamics and the correlation $\(\rho\)$. `d` contains a complex square root.
 - The sign adjustment on `d` chooses a consistent square-root branch. This matters because complex logarithms and square roots are multivalued; inconsistent branches can create discontinuities or unstable prices.
 - `g` and `exp_dt` are intermediate terms used to express the time-dependent solution compactly.
-- `C` contains the deterministic log-spot and risk-neutral carry \((r-q)T\), together with the long-run variance contribution.
+- `C` contains the deterministic log-spot and risk-neutral carry $\((r-q)T\)$, together with the long-run variance contribution.
 - `D * v0` captures how the starting variance affects the distribution of the log price at expiry.
 - The final exponential is the characteristic function value $\(\phi(u)\)$.
 
@@ -171,18 +171,14 @@ P_2 = \frac{1}{2} + \frac{1}{\pi}\int_0^\infty
 \right]\,du
 $
 
-$
-P_1 = \frac{1}{2} + \frac{1}{\pi}\int_0^\infty
+$P_1 = \frac{1}{2} + \frac{1}{\pi}\int_0^\infty
 \mathrm{Re}\left[
 \frac{e^{-iu\log K}\phi(u-i)}{iu\,\phi(-i)}
-\right]\,du
-$
+\right]\,du$
 
 Here, $K$ is the strike. $P_2$ is associated with the risk-neutral probability of finishing above the strike; $P_1$ is the corresponding probability under the share-price-weighted measure. The call price is then
 
-$
-C = S e^{-qT}P_1 - K e^{-rT}P_2
-$
+$C = S e^{-qT}P_1 - K e^{-rT}P_2$
 
 The function's implementation is:
 
