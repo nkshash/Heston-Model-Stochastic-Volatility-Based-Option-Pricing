@@ -695,4 +695,49 @@ The sharp rebound triggered a rapid repricing of option premiums and volatility 
 - https://breakingtrade.com/blog/stock-market-today-23-november-2026
 - https://www.niftytrader.in/markets/fo-buildup-report-nov-25-nifty-jumps-470/
 
+## References
 
+### Option Pricing Theory
+
+The option valuation framework used in this study is based on the Black-Scholes-Merton (BSM) model for European option pricing. The model assumes that the underlying asset follows a geometric Brownian motion with constant volatility and risk-free interest rates. Under these assumptions, closed-form solutions can be derived for both call and put option prices.
+
+**Key References**
+
+1. Black, F., & Scholes, M. (1973). *The pricing of options and corporate liabilities*. Journal of Political Economy, 81(3), 637–654. https://doi.org/10.1086/260062
+
+2. Merton, R. C. (1973). *Theory of rational option pricing*. The Bell Journal of Economics and Management Science, 4(1), 141–183. https://doi.org/10.2307/3003143
+
+3. Hull, J. C. (2022). *Options, Futures, and Other Derivatives* (11th ed.). Pearson Education.
+
+4. Haug, E. G. (2007). *The Complete Guide to Option Pricing Formulas* (2nd ed.). McGraw-Hill.
+
+---
+
+### Model Validation Metrics
+
+Model performance was evaluated using standard forecast-error metrics including:
+
+- Mean Absolute Error (MAE)
+- Root Mean Squared Error (RMSE)
+- Median Absolute Error (MedAE)
+- Pricing Bias
+
+These metrics are widely used to assess the accuracy and robustness of forecasting and valuation models.
+
+**Reference**
+
+Hyndman, R. J., & Koehler, A. B. (2006). *Another look at measures of forecast accuracy*. International Journal of Forecasting, 22(4), 679–688. https://doi.org/10.1016/j.ijforecast.2006.03.001
+
+---
+
+### Volatility Modelling and Quantitative Finance
+
+Additional theoretical foundations regarding volatility modelling, derivative pricing, and quantitative financial methods can be found in:
+
+1. Wilmott, P. (2006). *Paul Wilmott on Quantitative Finance* (2nd ed.). John Wiley & Sons.
+
+2. Jäckel, P. (2015). *Let's Be Rational*. John Wiley & Sons.
+
+3. Wilmott, P., Dewynne, J., & Howison, S. (1993). *Option Pricing: Mathematical Models and Computation*. Oxford Financial Press.
+
+---
