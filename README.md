@@ -69,18 +69,18 @@ dW₁ dW₂ = ρdt
 
 The script calibrates the five parameters to training option quotes by bounded nonlinear least squares. Its objective uses price residuals divided by spot. The saved daily MAE and RMSE are in option-price points, and bias is model price minus market price.
 
-## Code
+## Implementation code
 
 The fit implementation is [Heston_Model_Fit.py](result/heston_reports/Heston_Model_Fit.py). It uses NumPy, pandas, SciPy, PyTorch, and Plotly. PyTorch represents complex-valued Fourier calculations as CPU tensors and prices batches of option quotes efficiently; gradients are not used. SciPy `least_squares` adjusts the five Heston parameters to minimize the spot-normalized pricing residuals within specified bounds. The script reads `./data/test.csv` for calibration and `./data/validate.csv` for held-out validation. It tries ten initial parameter guesses and keeps the candidate with the lowest calibration cost.
 
 The source script writes its reports to a `results` directory beside itself and writes the two validation CSVs to its current working directory. The supplied artifacts are in `result/heston_reports/` in this project.
 
 
-### Heston Characteristic Function and Scalar Pricer
+## Heston Characteristic Function and Scalar Pricer
 
 This note explains the `heston_cf` and `heston_price` functions used to calculate European option prices under the Heston stochastic-volatility model.
 
-#### 1. Model theory
+### 1. Model theory
 
 Under the risk-neutral measure, the underlying price $\(S_t\)$ and instantaneous variance $\(v_t\)$ are modeled as
 
@@ -423,7 +423,7 @@ def heston_prices_batch(spot, strike, time, r, d, option_type, params):
 
 The implementation assumes positive spot and strike, valid Heston parameters (in particular `sigma > 0`), matching batch lengths, and rates expressed annually to match time in years. Because it truncates the integral at `u_max` and uses a finite number of nodes, pricing accuracy depends on the quadrature range and resolution. The function returns CPU tensors in this configured workflow.
 
-### Heston Residuals and Multi-Start Calibration
+## Heston Residuals and Multi-Start Calibration
 
 This note explains how the calibration code compares Heston prices with market quotes, and why it runs the optimizer from ten different initial parameter sets.
 
@@ -561,9 +561,9 @@ Open these local report URLs from the project folder:
 
 The supporting tables are [daily fit parameters and calibration errors](results/heston_reports/daily_heston_fit_results.csv), [supplied validation error summary](results/heston_reports/validation_option_error_summary.csv), and [supplied per-option validation valuations](results/heston_reports/validation_option_valuation.csv). The `daily_option_error_summary.csv` and `daily_option_valuation.csv` files are separate artifacts with blank model-price/error fields; the numerical validation analysis below uses the supplied `validation_*.csv` files.
 
-### Error Analysis
+## Error Analysis
 
-#### Calibration errors and plots
+### Calibration errors and plots
 
 The fit-results table contains 56 dates (2026-08-31 through 2026-11-19), with 52 successful optimizer runs and 4 that reached the 100-evaluation limit. Across dates, the mean daily MAE is **8.03 points** (median **7.20**) and mean daily RMSE is **11.84 points** (median **11.19**). Mean signed bias is **−0.58 points**, indicating slight average underpricing; individual dates vary substantially, with MAE from **3.47 to 20.33** and RMSE from **4.61 to 26.28** points. These are unweighted averages of daily calibration metrics, not pooled quote-level errors.
 
