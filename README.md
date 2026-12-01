@@ -637,10 +637,9 @@ Plots grouped by option type demonstrate that:
 - Call options contribute disproportionately to aggregate model error.
 - Put-option valuations remain relatively stable across dates.
 - Further calibration of volatility assumptions may improve call-option pricing accuracy.
- 
- 
+
 ### Market Context Behind the Largest Error Days
- 
+
 #### 1. What Happened on 23 November 2026? (Morning Rally Followed by Sharp Sell-Off)
  
 One of the largest valuation-error spikes occurred on **23-Nov-2026**, when the Nifty 50 experienced a dramatic intraday reversal. The index opened strongly near **25,929**, briefly approached the **26,000** level, and subsequently sold off sharply, closing approximately **1.75% lower**.
@@ -689,9 +688,8 @@ After the sell-off on 23-Nov and the intervening market holiday, trading resumed
 
 The sharp rebound triggered a rapid repricing of option premiums and volatility expectations. Such sudden directional moves often increase short-term valuation errors because market-implied volatility adjusts faster than historical calibration-based models.
 
-
 ### Market Sources
- 
+
 - https://www.indmoney.com/blog/stocks/why-indian-stock-market-fell
 - https://timesofindia.indiatimes.com/business/india-business/why-is-stock-market-crashing-today-bse-sensex-nifty50-down-on-november-23-2026-top-reasons-explained
 - https://in.investing.com/indices/s-p-cnx-nifty-historical-data
