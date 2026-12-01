@@ -572,20 +572,20 @@ The CE and PE market-vs-Heston plots compare model prices with market prices aga
 ## Valuation Errors
  
 The validation dataset contains **3,178 option quotes** spanning **20-Nov-2026 to 27-Nov-2026**. Aggregating quote-level pricing errors across all dates yields an overall **Mean Absolute Error (MAE) of 11.81 points**, **Root Mean Squared Error (RMSE) of 16.93 points**, **bias of −5.42 points**, and **Median Absolute Error of 7.47 points**. Since
- 
+
 \[
 \text{Error} = \text{Model Price} - \text{Market Price}
 \]
- 
-the negative bias indicates that the model **systematically underprices options on average**.
- 
+
+the negative bias indicates that, on average, the model produced option values below observed market prices during the validation period.
+
 | Option Type | Quotes | MAE (pts) | RMSE (pts) | Bias (pts) |
 |------------|--------:|----------:|-----------:|-----------:|
 | Calls (CE) | 1,441 | 14.74 | 19.69 | -4.85 |
 | Puts (PE) | 1,737 | 9.38 | 14.25 | -5.88 |
 | **All Options** | **3,178** | **11.81** | **16.93** | **-5.42** |
- 
-The model performs noticeably better on put options than on call options. Call prices exhibit larger average absolute and squared errors, while both option classes show a persistent negative bias. Daily error statistics reveal significant variation across trading sessions, with call-option MAE ranging from **10.17 to 19.70 points** and put-option MAE ranging from **5.21 to 18.15 points**.
+
+The model exhibits lower pricing errors for put options than for call options. Call options have higher MAE and RMSE values, indicating greater dispersion between model-implied and market-observed prices. Both option types show a negative average bias, suggesting a tendency toward underpricing within the validation sample. Daily error statistics also vary considerably across trading sessions, with call-option MAE ranging from **10.17 to 19.70 points** and put-option MAE ranging from **5.21 to 18.15 points**, highlighting the model's sensitivity to changing market conditions and volatility regimes.
  
 ### Validation Artifacts
  
