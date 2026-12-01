@@ -165,17 +165,11 @@ def heston_cf(u, S, T, r, q, params):
 
 The scalar pricer uses the Heston characteristic function and the Fourier representation of European option prices. It first computes two risk-neutral probabilities:
 $$
-P_1 = \frac{1}{2} + \frac{1}{\pi}\int_0^\infty
-\mathrm{Re}\left[
-\frac{e^{-iu\log K}\phi(u-i)}{iu\,\phi(-i)}
-\right]\,du
+P_1 = \frac{1}{2} + \frac{1}{\pi}\int_0^\infty \Re\left[\frac{e^{-iu\log K}\phi(u-i)}{iu\,\phi(-i)}\right]\,du
 $$
 
 $$
-P_2 = \frac{1}{2} + \frac{1}{\pi}\int_0^\infty
-\mathrm{Re}\left[
-\frac{e^{-iu\log K}\phi(u)}{iu}
-\right]\,du
+P_2 = \frac{1}{2} + \frac{1}{\pi}\int_0^\infty \Re\left[\frac{e^{-iu\log K}\phi(u)}{iu}\right]\,du
 $$
 
 
