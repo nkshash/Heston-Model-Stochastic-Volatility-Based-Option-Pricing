@@ -550,7 +550,7 @@ best_fit = min(candidates, key=lambda result: result.cost)
 
 The code chooses the lowest-cost candidate even if that candidate's `success` flag is false. The status, message, and evaluation count should therefore be reviewed along with the cost. If the best-cost run stopped at `max_nfev`, the fit may need a larger evaluation limit or further calibration review. The ten-start process improves coverage but does not replace checking convergence, parameter bounds, fit errors, or held-out validation results.
 
-### Results
+## Results
 
 Open these local report URLs from the project folder:
 
