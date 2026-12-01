@@ -326,13 +326,21 @@ PyTorch broadcasting is what makes this function batch-oriented. For example, a 
 For each quote, the call price is calculated from two Fourier probabilities:
 
 $$
-P_2 = \frac{1}{2} + \frac{1}{\pi}\int_0^\infty
-\mathrm{Re}\left[\frac{e^{-iu\log K}\phi(u)}{iu}\right]du,
+P_1 = \frac{1}{2} + \frac{1}{\pi}
+\int_0^\infty
+\Re \left[
+\frac{e^{-iu\ln K}\phi(u-i)}
+{iu\phi(-i)}
+\right] \, du
 $$
 
 $$
-P_1 = \frac{1}{2} + \frac{1}{\pi}\int_0^\infty
-\mathrm{Re}\left[\frac{e^{-iu\log K}\phi(u-i)}{iu\,\phi(-i)}\right]du.
+P_2 = \frac{1}{2} + \frac{1}{\pi}
+\int_0^\infty
+\Re \left[
+\frac{e^{-iu\ln K}\phi(u)}
+{iu}
+\right] \, du
 $$
 
 Then
