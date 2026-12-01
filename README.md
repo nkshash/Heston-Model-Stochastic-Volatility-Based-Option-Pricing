@@ -594,10 +594,7 @@ The following CSV files were generated during the validation process:
 - [`validation_option_valuation.csv`](results/validation_option_valuation.csv) - Quote-level market prices, model prices, and pricing errors.
 - [`validation_option_error_summary.csv`](results/validation_option_error_summary.csv) - Daily and aggregate valuation error metrics.
 
- 
-> **Note:** The numerical metrics reported above were calculated using `validation_option_valuation.csv` and `validation_option_error_summary.csv`. The generated daily reporting files currently contain blank model/error fields and were not used for computing validation statistics.
- 
- 
+
 ### Validation Charts and Results
 ![validation_error_analysis.png](./results/validation_error_analysis.png)
  
@@ -671,7 +668,7 @@ Rapid changes in implied volatility, order flow, and investor sentiment create m
  
 After the sell-off on 23-Nov and the intervening market holiday, trading resumed on **25-Nov-2026**, with the Nifty rallying about **469.6 points (+1.85%)** and recovering most of the earlier losses.
  
-Several catalysts supported the rebound:
+**Several catalysts supported the rebound:**
  
 1. **Sustained Foreign Institutional Investor (FII) Buying**
 - Continued foreign inflows provided strong support for Indian equities despite the earlier correction.
@@ -692,15 +689,7 @@ Several catalysts supported the rebound:
 
 The sharp rebound triggered a rapid repricing of option premiums and volatility expectations. Such sudden directional moves often increase short-term valuation errors because market-implied volatility adjusts faster than historical calibration-based models.
 
- 
-### References
- 
-#### Validation Files
- 
-- [`validation_option_valuation.csv`](.results/validation_option_valuation.csv)
-- [`validation_option_error_summary.csv`](.results/validation_option_error_summary.csv)
 
- 
 ### Market Sources
  
 - https://www.indmoney.com/blog/stocks/why-indian-stock-market-fell
