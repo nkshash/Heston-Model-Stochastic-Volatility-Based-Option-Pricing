@@ -597,7 +597,6 @@ The following CSV files were generated during the validation process:
  
 > **Note:** The numerical metrics reported above were calculated using `validation_option_valuation.csv` and `validation_option_error_summary.csv`. The generated daily reporting files currently contain blank model/error fields and were not used for computing validation statistics.
  
----
  
 ## Validation Charts and Results
 ![validation_error_analysis.png](./results/validation_error_analysis.png)
@@ -642,11 +641,10 @@ Plots grouped by option type demonstrate that:
 - Put-option valuations remain relatively stable across dates.
 - Further calibration of volatility assumptions may improve call-option pricing accuracy.
  
----
  
-## Market Context Behind the Largest Error Days
+### Market Context Behind the Largest Error Days
  
-### 1. What Happened on 23 November 2026? (Morning Rally Followed by Sharp Sell-Off)
+#### 1. What Happened on 23 November 2026? (Morning Rally Followed by Sharp Sell-Off)
  
 One of the largest valuation-error spikes occurred on **23-Nov-2026**, when the Nifty 50 experienced a dramatic intraday reversal. The index opened strongly near **25,929**, briefly approached the **26,000** level, and subsequently sold off sharply, closing approximately **1.75% lower**.
  
@@ -664,12 +662,12 @@ Several factors contributed to the move:
 4. **Banking and Metals Under Pressure**
 - Heavy selling in major banking and metal stocks weighed on the broader index and accelerated the afternoon decline.
  
-### Impact on Model Performance
+#### Impact on Model Performance
 
 Rapid changes in implied volatility, order flow, and investor sentiment create market conditions that are difficult for valuation models to capture immediately. Consequently, larger pricing deviations were observed during this session.
  
 
-### 2. Why Did Nifty Surge on 25 November 2026? (+469.60 Points)
+#### 2. Why Did Nifty Surge on 25 November 2026? (+469.60 Points)
  
 After the sell-off on 23-Nov and the intervening market holiday, trading resumed on **25-Nov-2026**, with the Nifty rallying about **469.6 points (+1.85%)** and recovering most of the earlier losses.
  
@@ -690,20 +688,22 @@ Several catalysts supported the rebound:
 5. **Sector and Capital Rotation**
 - As global technology stocks weakened, some international capital rotated toward India's broader domestic-growth and financial sectors.
  
-### Impact on Model Performance
+#### Impact on Model Performance
 
 The sharp rebound triggered a rapid repricing of option premiums and volatility expectations. Such sudden directional moves often increase short-term valuation errors because market-implied volatility adjusts faster than historical calibration-based models.
 
  
-### References
+## References
+
+----
  
-#### Validation Files
+### Validation Files
  
 - [`validation_option_valuation.csv`](.results/validation_option_valuation.csv)
 - [`validation_option_error_summary.csv`](.results/validation_option_error_summary.csv)
 
  
-#### Market Sources
+### Market Sources
  
 - https://www.indmoney.com/blog/stocks/why-indian-stock-market-fell
 - https://timesofindia.indiatimes.com/business/india-business/why-is-stock-market-crashing-today-bse-sensex-nifty50-down-on-november-23-2026-top-reasons-explained
