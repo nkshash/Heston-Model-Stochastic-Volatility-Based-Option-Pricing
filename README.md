@@ -665,7 +665,7 @@ Several factors contributed to the move:
 - Heavy selling in major banking and metal stocks weighed on the broader index and accelerated the afternoon decline.
  
 ### Impact on Model Performance
- 
+
 Rapid changes in implied volatility, order flow, and investor sentiment create market conditions that are difficult for valuation models to capture immediately. Consequently, larger pricing deviations were observed during this session.
  
 ---
@@ -692,14 +692,14 @@ Several catalysts supported the rebound:
 - As global technology stocks weakened, some international capital rotated toward India's broader domestic-growth and financial sectors.
  
 ### Impact on Model Performance
- 
+
 The sharp rebound triggered a rapid repricing of option premiums and volatility expectations. Such sudden directional moves often increase short-term valuation errors because market-implied volatility adjusts faster than historical calibration-based models.
  
 ---
  
-### References
+## References
  
-#### Validation Files
+### Validation Files
  
 - [`validation_option_valuation.csv`](.results/validation_option_valuation.csv)
 - [`validation_option_error_summary.csv`](.results/validation_option_error_summary.csv)
