@@ -598,12 +598,12 @@ The following CSV files were generated during the validation process:
 > **Note:** The numerical metrics reported above were calculated using `validation_option_valuation.csv` and `validation_option_error_summary.csv`. The generated daily reporting files currently contain blank model/error fields and were not used for computing validation statistics.
  
  
-## Validation Charts and Results
+### Validation Charts and Results
 ![validation_error_analysis.png](./results/validation_error_analysis.png)
  
 The figures provide additional insight into model behaviour:
  
-### 1. Actual vs Model Valuation
+#### 1. Actual vs Model Valuation
  
 This chart compares model-predicted option prices against observed market prices.
  
@@ -613,7 +613,7 @@ This chart compares model-predicted option prices against observed market prices
 - Larger dispersion around the reference line indicates increased valuation error.
 - Call options show greater variability than puts, consistent with the higher MAE and RMSE values.
  
-### 2. Error Distribution
+#### 2. Error Distribution
  
 The pricing-error histogram illustrates how errors are distributed across all contracts.
  
@@ -623,7 +623,7 @@ The pricing-error histogram illustrates how errors are distributed across all co
 - Most errors are concentrated near zero, indicating acceptable performance for the majority of quotes.
 - The negative skew confirms the systematic underpricing reflected in the overall bias of **−5.42 points**.
  
-### 3. Daily Error Trends
+#### 3. Daily Error Trends
  
 The MAE and RMSE trend plots show how model performance evolved across validation dates.
  
@@ -633,7 +633,7 @@ The MAE and RMSE trend plots show how model performance evolved across validatio
 - The highest error days correspond to periods of significant market volatility.
 - Large index movements on **23-Nov-2026** and **25-Nov-2026** contributed to elevated valuation errors.
  
-### 4. Option-Type Error Comparison
+#### 4. Option-Type Error Comparison
  
 Plots grouped by option type demonstrate that:
  
@@ -693,11 +693,9 @@ Several catalysts supported the rebound:
 The sharp rebound triggered a rapid repricing of option premiums and volatility expectations. Such sudden directional moves often increase short-term valuation errors because market-implied volatility adjusts faster than historical calibration-based models.
 
  
-## References
-
-----
+### References
  
-### Validation Files
+#### Validation Files
  
 - [`validation_option_valuation.csv`](.results/validation_option_valuation.csv)
 - [`validation_option_error_summary.csv`](.results/validation_option_error_summary.csv)
