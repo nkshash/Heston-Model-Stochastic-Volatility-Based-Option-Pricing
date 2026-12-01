@@ -1,4 +1,4 @@
-# NIFTY Option Pricing: Black–Scholes and Heston
+# Heston Model | Stochastic Volatility-Based Nifty Option Pricing
 
 ## Project description
 
