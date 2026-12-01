@@ -582,7 +582,7 @@ Open these local report URLs from the project folder:
 
 #### Validation Puts: Market vs Heston Prediction
 
-![Validation Puts](results/validation-puts-market-vs-heston-prediction.png)
+![Validation Puts](results/validation-puts-market-vs-heston-predict.png)
 
 This scatter plot compares observed **market put-option prices** against the corresponding **Heston model predictions** for the validation dataset.
 
@@ -603,7 +603,7 @@ The Heston model provides a strong fit for put-option prices across the validati
 
 #### Validation Calls: Market vs Heston Prediction
 
-![Validation Calls](results/validation-calls-market-vs-heston-prediction.png)
+![Validation Calls](results/validation-calls-market-vs-heston-predic.png)
 
 This figure compares observed **market call-option prices** against corresponding **Heston model predictions**.
 
