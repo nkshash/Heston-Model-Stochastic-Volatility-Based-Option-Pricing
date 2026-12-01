@@ -52,18 +52,20 @@ I therefore used the futures/spot relationship to estimate the risk-neutral drif
 - [NSE Indices dividend-yield methodology](https://www.nseindia.com/static/products-services/indices-dividend-yield-percent)
 - [NSE NIFTY 50 underlying information](https://www.nseindia.com/static/products-services/equity-derivatives-underlying-information-nifty-50)
 
-## Heston Model Fit and Results
+## Heston stochastic-volatility model
 
 ### Theory
 
-The Heston model describes the underlying price \(S_t\) and its instantaneous variance \(v_t\) under a risk-neutral measure:
 
-\[
- dS_t = (r-q)S_t\,dt + \sqrt{v_t}S_t\,dW_t^{S},\qquad
- dv_t = \kappa(\theta-v_t)\,dt + \sigma\sqrt{v_t}\,dW_t^{v},
-\]
+The Heston model allows both the asset price and its instantaneous variance to change randomly:
 
-where the Brownian shocks have correlation \(\rho\). The parameters are `v0` (initial variance), `kappa` (variance mean-reversion speed), `theta` (long-run variance), `sigma` (volatility of variance), and `rho` (price/variance correlation). Option values are computed from the Heston characteristic function using Fourier integration; puts are obtained using put-call parity. The implied-volatility reports invert the resulting Heston prices through Black–Scholes.
+```text
+dSₜ = (r − q)Sₜ dt + √vₜ Sₜ dW₁
+dvₜ = κ(θ − vₜ)dt + ξ√vₜ dW₂
+dW₁ dW₂ = ρdt
+```
+
+`Sₜ` is the asset price and `vₜ` is instantaneous variance; instantaneous volatility is `√vₜ`. The parameters are the risk-free rate `r`, continuous dividend yield `q`, mean-reversion speed `κ`, long-run variance `θ`, volatility of variance `ξ` (vol-of-vol), and correlation `ρ` between the asset and variance shocks. Under risk-neutral pricing, the asset drift is `r − q`. Negative `ρ` links falling asset-price shocks with rising variance shocks, a feature often used to represent equity-market leverage effects.
 
 The script calibrates the five parameters to training option quotes by bounded nonlinear least squares. Its objective uses price residuals divided by spot. The saved daily MAE and RMSE are in option-price points, and bias is model price minus market price.
 
@@ -72,6 +74,182 @@ The script calibrates the five parameters to training option quotes by bounded n
 The fit implementation is [Heston_Model_Fit.py](result/heston_reports/Heston_Model_Fit.py). It uses NumPy, pandas, SciPy, PyTorch, and Plotly. PyTorch represents complex-valued Fourier calculations as CPU tensors and prices batches of option quotes efficiently; gradients are not used. SciPy `least_squares` adjusts the five Heston parameters to minimize the spot-normalized pricing residuals within specified bounds. The script reads `./data/test.csv` for calibration and `./data/validate.csv` for held-out validation. It tries ten initial parameter guesses and keeps the candidate with the lowest calibration cost.
 
 The source script writes its reports to a `results` directory beside itself and writes the two validation CSVs to its current working directory. The supplied artifacts are in `result/heston_reports/` in this project.
+
+
+#### Heston Characteristic Function and Scalar Pricer
+
+This note explains the `heston_cf` and `heston_price` functions used to calculate European option prices under the Heston stochastic-volatility model.
+
+#### 1. Model theory
+
+Under the risk-neutral measure, the underlying price \(S_t\) and instantaneous variance \(v_t\) are modeled as
+
+$[
+dS_t = (r-q)S_t\,dt + \sqrt{v_t}S_t\,dW_t^S,
+\qquad
+dv_t = \kappa(\theta-v_t)\,dt + \sigma\sqrt{v_t}\,dW_t^v,
+\]$
+
+with correlated Brownian shocks
+
+$[
+dW_t^S\,dW_t^v = \rho\,dt.
+\]$
+
+Here, \(r\) is the continuously compounded risk-free rate, \(q\) is the continuous dividend yield, and the parameter vector is
+
+$[
+(v_0,\kappa,\theta,\sigma,\rho),
+\]$
+
+where \(v_0\) is the initial variance, \(\kappa\) is the speed at which variance reverts toward its long-run level, \(\theta\), \(\sigma\) is the volatility of variance, and \(\rho\) is the correlation between the price and variance shocks. The input `T` is time to expiry in years.
+
+## 2. `heston_cf`: characteristic function
+
+The characteristic function of the log price at expiry is
+
+$[
+\phi(u) = \mathbb{E}\!\left[e^{iu\log S_T}\right],
+\]$
+
+where \(u\) can be real or complex. The Heston model has a closed-form expression
+
+$[
+\phi(u) = \exp\!\left(C(u,T) + D(u,T)v_0\right).
+\]$
+
+The function calculates this expression and returns a complex value (or a complex NumPy array if `u` is an array):
+
+```python
+def heston_cf(u, S, T, r, q, params):
+    v0, kappa, theta, sigma, rho = params
+    u = np.asarray(u, dtype=complex)
+
+    iu = 1j * u
+    b = kappa - rho * sigma * iu
+    d = np.sqrt(b**2 + sigma**2 * (u**2 + iu))
+
+    # Select the square-root branch used in the characteristic function.
+    d = np.where(d.real < 0, -d, d)
+
+    g = (b - d) / (b + d)
+    exp_dt = np.exp(-d * T)
+
+    C = (
+        iu * (np.log(S) + (r - q) * T)
+        + (kappa * theta / sigma**2)
+        * ((b - d) * T - 2 * np.log((1 - g * exp_dt) / (1 - g)))
+    )
+
+    D = (
+        (b - d) / sigma**2
+        * (1 - exp_dt) / (1 - g * exp_dt)
+    )
+
+    return np.exp(C + D * v0)
+```
+
+#### Meaning of the calculations
+
+- `iu = 1j * u` forms \(iu\), the Fourier argument used in the characteristic function.
+- `b` and `d` are intermediate terms derived from the variance dynamics and the correlation \(\rho\). `d` contains a complex square root.
+- The sign adjustment on `d` chooses a consistent square-root branch. This matters because complex logarithms and square roots are multivalued; inconsistent branches can create discontinuities or unstable prices.
+- `g` and `exp_dt` are intermediate terms used to express the time-dependent solution compactly.
+- `C` contains the deterministic log-spot and risk-neutral carry \((r-q)T\), together with the long-run variance contribution.
+- `D * v0` captures how the starting variance affects the distribution of the log price at expiry.
+- The final exponential is the characteristic function value \(\phi(u)\).
+
+`heston_cf(-1j, S, T, r, q, params)` evaluates the function at \(u=-i\). Since \(e^{(-i)i\log S_T}=S_T\), this value is the risk-neutral expected terminal spot, \(\mathbb{E}[S_T]\), used to normalize the first Fourier probability below.
+
+#### 3. `heston_price`: Fourier price of a call or put
+
+The scalar pricer uses the Heston characteristic function and the Fourier representation of European option prices. It first computes two risk-neutral probabilities:
+
+$[
+P_2 = \frac12 + \frac{1}{\pi}\int_0^\infty
+\operatorname{Re}\!\left[
+\frac{e^{-iu\log K}\phi(u)}{iu}
+\right]du,
+\]$
+
+$[
+P_1 = \frac12 + \frac{1}{\pi}\int_0^\infty
+\operatorname{Re}\!\left[
+\frac{e^{-iu\log K}\phi(u-i)}{iu\,\phi(-i)}
+\right]du.
+\]$
+
+Here \(K\) is the strike. \(P_2\) is associated with the risk-neutral probability of finishing above the strike; \(P_1\) is the corresponding probability under the share-price-weighted measure. The call price is then
+
+$[
+C = S e^{-qT}P_1 - K e^{-rT}P_2.
+\]$
+
+The function's implementation is:
+
+```python
+def heston_price(S, K, T, r, q, option_type, params):
+    def integrand_p2(u):
+        if abs(u) < 1e-12:
+            return 0.0
+        phi = heston_cf(u, S, T, r, q, params)
+        return np.real(np.exp(-1j * u * np.log(K)) * phi / (1j * u))
+
+    phi_minus_i = heston_cf(-1j, S, T, r, q, params)
+
+    def integrand_p1(u):
+        if abs(u) < 1e-12:
+            return 0.0
+        phi = heston_cf(u - 1j, S, T, r, q, params)
+        return np.real(
+            np.exp(-1j * u * np.log(K)) * phi / (1j * u * phi_minus_i)
+        )
+
+    integral_p1, _ = quad(integrand_p1, 0, np.inf, limit=300)
+    integral_p2, _ = quad(integrand_p2, 0, np.inf, limit=300)
+
+    p1 = 0.5 + integral_p1 / np.pi
+    p2 = 0.5 + integral_p2 / np.pi
+
+    call = S * np.exp(-q * T) * p1 - K * np.exp(-r * T) * p2
+
+    if option_type == "CE":
+        return call
+    elif option_type == "PE":
+        return call - S * np.exp(-q * T) + K * np.exp(-r * T)
+    else:
+        raise ValueError("option_type must be 'CE' or 'PE'")
+```
+
+#### Step-by-step
+
+1. `integrand_p2` evaluates the real-valued Fourier integrand for \(P_2\). `integrand_p1` evaluates the integrand for \(P_1\), shifting the characteristic-function argument from \(u\) to \(u-i\) and dividing by `phi_minus_i`.
+2. At \(u=0\), the displayed integrands have a denominator `1j * u`. The limiting values are handled analytically by the probability formula's \(1/2\) term, so the code returns `0.0` for values extremely close to zero to avoid division by zero.
+3. `scipy.integrate.quad` numerically integrates each real-valued integrand over \([0,\infty)\). `limit=300` sets the maximum number of adaptive subdivisions; the returned integration error estimates are ignored in this implementation.
+4. Dividing each integral by \(\pi\) and adding \(1/2\) gives `p1` and `p2`.
+5. The call formula discounts the expected stock and strike cash flows at the dividend yield and risk-free rate, respectively.
+6. For a put (`"PE"`), the function applies put-call parity:
+
+   $[
+   P = C - S e^{-qT} + K e^{-rT}.
+   \]$
+
+7. Any option label other than `"CE"` or `"PE"` raises a `ValueError`.
+
+#### 4. Inputs and numerical considerations
+
+| Input | Meaning | Expected form |
+| --- | --- | --- |
+| `S` | Current underlying spot price | Positive scalar |
+| `K` | Option strike price | Positive scalar |
+| `T` | Time to expiry | Nonnegative years; positive for the Fourier calculation |
+| `r` | Continuously compounded risk-free rate | Annual decimal rate |
+| `q` | Continuous dividend yield | Annual decimal yield |
+| `option_type` | Contract side | `"CE"` for call or `"PE"` for put |
+| `params` | Heston parameters | `(v0, kappa, theta, sigma, rho)` |
+
+The code expects positive `S`, `K`, and model parameters with `sigma > 0`. The calibration script supplies bounded parameter values. Rates must use the same annual convention as `T` in years. Fourier integration is numerical, so results can depend on integration accuracy and parameter regimes. In particular, the code does not inspect or report the error estimates returned by `quad`; high-accuracy applications should monitor those estimates and compare prices with independent checks such as put-call parity and no-arbitrage bounds.
+
 
 ### Results
 
