@@ -51,3 +51,56 @@ I therefore used the futures/spot relationship to estimate the risk-neutral drif
 - [NSE Indices historical index data, including dividend yield](https://www.niftyindices.com/reports/historical-data)
 - [NSE Indices dividend-yield methodology](https://www.nseindia.com/static/products-services/indices-dividend-yield-percent)
 - [NSE NIFTY 50 underlying information](https://www.nseindia.com/static/products-services/equity-derivatives-underlying-information-nifty-50)
+
+## Heston Model Fit and Results
+
+### Theory
+
+The Heston model describes the underlying price \(S_t\) and its instantaneous variance \(v_t\) under a risk-neutral measure:
+
+\[
+ dS_t = (r-q)S_t\,dt + \sqrt{v_t}S_t\,dW_t^{S},\qquad
+ dv_t = \kappa(\theta-v_t)\,dt + \sigma\sqrt{v_t}\,dW_t^{v},
+\]
+
+where the Brownian shocks have correlation \(\rho\). The parameters are `v0` (initial variance), `kappa` (variance mean-reversion speed), `theta` (long-run variance), `sigma` (volatility of variance), and `rho` (price/variance correlation). Option values are computed from the Heston characteristic function using Fourier integration; puts are obtained using put-call parity. The implied-volatility reports invert the resulting Heston prices through Black–Scholes.
+
+The script calibrates the five parameters to training option quotes by bounded nonlinear least squares. Its objective uses price residuals divided by spot. The saved daily MAE and RMSE are in option-price points, and bias is model price minus market price.
+
+### Code
+
+The fit implementation is [Heston_Model_Fit.py](result/heston_reports/Heston_Model_Fit.py). It uses NumPy, pandas, SciPy, PyTorch, and Plotly. PyTorch represents complex-valued Fourier calculations as CPU tensors and prices batches of option quotes efficiently; gradients are not used. SciPy `least_squares` adjusts the five Heston parameters to minimize the spot-normalized pricing residuals within specified bounds. The script reads `./data/test.csv` for calibration and `./data/validate.csv` for held-out validation. It tries ten initial parameter guesses and keeps the candidate with the lowest calibration cost.
+
+The source script writes its reports to a `results` directory beside itself and writes the two validation CSVs to its current working directory. The supplied artifacts are in `result/heston_reports/` in this project.
+
+### Results
+
+Open these local report URLs from the project folder:
+
+- [Call implied-volatility surface](./result/Implied%20Volatility_ce_by_heston.html)
+- [Put implied-volatility surface](./result/Implied%20Volatility_pe_by_heston.html)
+- [Call market vs. Heston validation plot](./result/validation_ce_market_vs_heston.html)
+- [Put market vs. Heston validation plot](./result/validation_pe_market_vs_heston.html)
+
+The supporting tables are [daily fit parameters and calibration errors](result/heston_reports/daily_heston_fit_results.csv), [supplied validation error summary](result/heston_reports/validation_option_error_summary.csv), and [supplied per-option validation valuations](result/heston_reports/validation_option_valuation.csv). The `daily_option_error_summary.csv` and `daily_option_valuation.csv` files are separate artifacts with blank model-price/error fields; the numerical validation analysis below uses the supplied `validation_*.csv` files.
+
+### Error Analysis
+
+#### Calibration errors and plots
+
+The fit-results table contains 56 dates (2026-08-31 through 2026-11-19), with 52 successful optimizer runs and 4 that reached the 100-evaluation limit. Across dates, the mean daily MAE is **8.03 points** (median **7.20**) and mean daily RMSE is **11.84 points** (median **11.19**). Mean signed bias is **−0.58 points**, indicating slight average underpricing; individual dates vary substantially, with MAE from **3.47 to 20.33** and RMSE from **4.61 to 26.28** points. These are unweighted averages of daily calibration metrics, not pooled quote-level errors.
+
+The CE and PE market-vs-Heston plots compare model prices with market prices against a 45-degree equality line. Points close to the line indicate smaller errors; points above it indicate overpricing, and points below it indicate underpricing. This visual pattern is consistent with the negative aggregate bias in the supplied validation data, while the plots can help locate outliers and systematic differences across price levels.
+
+#### Valuation errors
+
+The supplied validation valuation file contains **3,178 quotes** across five dates (2026-11-20 to 2026-11-27). Pooling quote-level errors gives an overall **MAE of 11.81 points**, **RMSE of 16.93 points**, **bias of −5.42 points**, and **median absolute error of 7.47 points**. Since `error = model_price − market_price`, the negative bias indicates average underpricing.
+
+| Option | Quotes | MAE (points) | RMSE (points) | Bias (points) |
+| --- | ---: | ---: | ---: | ---: |
+| Calls (CE) | 1,441 | 14.74 | 19.69 | −4.85 |
+| Puts (PE) | 1,737 | 9.38 | 14.25 | −5.88 |
+| All | 3,178 | 11.81 | 16.93 | −5.42 |
+
+Calls have the larger average absolute and squared errors; both option types have negative average bias. Daily errors vary: call MAE ranges from 10.17 to 19.70 points, while put MAE ranges from 5.21 to 18.15 points. The separate `daily_option_valuation.csv` and `daily_option_error_summary.csv` artifacts remain blank in their model/error columns; the numerical validation metrics above come from the supplied `validation_option_valuation.csv` and `validation_option_error_summary.csv` files.
+
