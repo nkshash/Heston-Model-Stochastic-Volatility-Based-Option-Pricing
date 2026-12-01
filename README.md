@@ -423,6 +423,133 @@ def heston_prices_batch(spot, strike, time, r, d, option_type, params):
 
 The implementation assumes positive spot and strike, valid Heston parameters (in particular `sigma > 0`), matching batch lengths, and rates expressed annually to match time in years. Because it truncates the integral at `u_max` and uses a finite number of nodes, pricing accuracy depends on the quadrature range and resolution. The function returns CPU tensors in this configured workflow.
 
+### Heston Residuals and Multi-Start Calibration
+
+This note explains how the calibration code compares Heston prices with market quotes, and why it runs the optimizer from ten different initial parameter sets.
+
+#### 1. Calibration objective
+
+The fitted Heston parameter vector is
+
+$$
+\boldsymbol{p} = (v_0,\kappa,\theta,\sigma,\rho).
+$$
+
+For quote $i$, the code computes a model price $V_i(\boldsymbol{p})$, compares it with market price $M_i$, and returns the spot-normalized residual
+
+$$
+e_i(\boldsymbol{p}) = \frac{V_i(\boldsymbol{p})-M_i}{S_i},
+$$
+
+where $S_i$ is the underlying spot for that quote. SciPy's least-squares optimizer minimizes the sum of squared residuals (reported as half the sum of squares):
+
+$$
+\frac{1}{2}\sum_i e_i(\boldsymbol{p})^2.
+$$
+
+Dividing by spot scales the pricing error relative to the underlying level. It helps prevent quotes at larger spot levels from dominating solely because their prices are larger. It is not the same as percentage error relative to the option price: a one-point error is scaled by spot, not by the market option premium.
+
+#### 2. `residuals_torch`: price quotes and return residuals
+
+```python
+def residuals_torch(params, indices, batch_size=256):
+    indices = np.asarray(indices, dtype=int)
+    predicted = np.empty(len(indices), dtype=np.float64)
+
+    for start_i in range(0, len(indices), batch_size):
+        batch_idx = indices[start_i:start_i + batch_size]
+
+        predicted[start_i:start_i + batch_size] = heston_prices_batch(
+            spot_price[batch_idx],
+            strike_price[batch_idx],
+            time_to_expiry[batch_idx],
+            r[batch_idx],
+            divident[batch_idx],
+            option_type[batch_idx],
+            params,
+        ).numpy()
+
+    return (
+        predicted - option_price[indices]
+    ) / spot_price[indices]
+```
+
+#### What happens in this function
+
+1. `indices` selects which market quotes to use. It is converted to an integer NumPy array so it can index the quote data consistently.
+2. `predicted` allocates space for one model price per selected quote.
+3. The `for` loop divides the selected quotes into groups of at most 256. Each group is passed to `heston_prices_batch`, which prices the calls and puts together using vectorized PyTorch calculations.
+4. `.numpy()` copies the resulting CPU tensor values into the NumPy output array. In this workflow the pricing function uses CPU tensors and disables gradient tracking, which is compatible with SciPy's NumPy-based optimizer.
+5. The function returns predicted minus market prices, divided quote by quote by spot. SciPy expects a residual vector, rather than a single objective value, and builds its least-squares cost from this vector.
+
+`train_indices = np.arange(len(option_price))` creates indices for every training quote, so every optimizer evaluation fits the parameters against the full training set.
+
+#### 3. Parameter bounds and starting values
+
+```python
+starts = [
+    [0.02566766, 4.88090911, 0.00627658, 0.63915124, -0.37427817],
+    [0.04,       1.5,        0.04,       0.5,        -0.6],
+    [0.02,       3.0,        0.02,       0.8,        -0.3],
+    [0.05,       4.0,        0.05,       0.6,        -0.4],
+    [0.01,       0.5,        0.01,       0.25,       -0.8],
+    [0.08,       5.0,        0.02,       1.2,        -0.2],
+    [0.03,       8.0,        0.015,      0.9,        -0.7],
+    [0.06,       2.5,        0.08,       1.5,        -0.5],
+    [0.015,      0.8,        0.005,      0.3,        -0.9],
+    [0.10,       7.0,        0.04,       2.0,        -0.35],
+]
+
+lower = [1e-4, 0.01, 1e-4, 0.01, -0.99]
+upper = [1.0, 10.0, 1.0, 3.0, 0.0]
+```
+
+Each row in `starts` is one initial guess in the same order as the parameter vector `(v0, kappa, theta, sigma, rho)`. The lower and upper lists set the allowed range for each parameter. In particular, the bounds keep variance-related parameters positive and constrain correlation to a negative value or zero.
+
+#### 4. Why try ten different starting points?
+
+The Heston calibration objective is nonlinear in all five parameters. Different combinations of variance level, mean reversion, variance volatility, and correlation can sometimes produce similar option prices. As a result, a local least-squares solver can converge to different parameter sets depending on where it starts.
+
+The ten supplied initial guesses provide a deterministic multi-start search:
+
+- They begin in different regions of the allowed parameter ranges.
+- They let the optimizer explore several plausible parameter combinations instead of relying on a single guess.
+- Selecting the candidate with the smallest residual cost reduces sensitivity to an unlucky starting point.
+- Since the values are fixed in the script, the same run uses the same starting points and is easier to reproduce.
+
+Ten starts are a practical heuristic, not a mathematical guarantee of finding the global minimum. They also increase runtime because each start runs a separate optimization.
+
+#### 5. Run SciPy least squares for each start
+
+```python
+candidates = []
+
+for i, start_i in enumerate(starts, 1):
+    candidate = least_squares(
+        residuals_torch,
+        x0=start_i,
+        args=(train_indices,),
+        bounds=(lower, upper),
+        x_scale="jac",
+        max_nfev=100,
+        verbose=0,
+    )
+    candidates.append(candidate)
+
+best_fit = min(candidates, key=lambda result: result.cost)
+```
+
+- `residuals_torch` is the residual function whose output SciPy will minimize.
+- `x0=start_i` supplies the current initial parameter vector.
+- `args=(train_indices,)` passes the training row indices to the residual function on every evaluation.
+- `bounds=(lower, upper)` prevents the optimizer from stepping outside the specified parameter ranges.
+- `x_scale="jac"` scales parameter steps using the Jacobian so parameters with different numerical scales can be handled more sensibly.
+- `max_nfev=100` limits the number of residual-function evaluations for each start. It is a per-optimization limit, not a total shared by all ten starts.
+- `verbose=0` keeps SciPy's own iteration output quiet; the surrounding code prints each candidate's cost and status.
+- `min(..., key=lambda result: result.cost)` chooses the candidate with the smallest least-squares cost.
+
+The code chooses the lowest-cost candidate even if that candidate's `success` flag is false. The status, message, and evaluation count should therefore be reviewed along with the cost. If the best-cost run stopped at `max_nfev`, the fit may need a larger evaluation limit or further calibration review. The ten-start process improves coverage but does not replace checking convergence, parameter bounds, fit errors, or held-out validation results.
+
 ### Results
 
 Open these local report URLs from the project folder:
