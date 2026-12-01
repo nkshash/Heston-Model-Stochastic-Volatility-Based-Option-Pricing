@@ -697,9 +697,9 @@ The sharp rebound triggered a rapid repricing of option premiums and volatility 
  
 ---
  
-## References
+### References
  
-### Validation Files
+#### Validation Files
  
 - [`validation_option_valuation.csv`](.results/validation_option_valuation.csv)
 - [`validation_option_error_summary.csv`](.results/validation_option_error_summary.csv)
