@@ -591,8 +591,8 @@ The model exhibits lower pricing errors for put options than for call options. C
  
 The following CSV files were generated during the validation process:
  
-- `validation_option_valuation.csv` - Quote-level market prices, model prices, and pricing errors.
-- `validation_option_error_summary.csv` - Daily and aggregate valuation error metrics.
+- [`validation_option_valuation.csv`](results/validation_option_valuation.csv) - Quote-level market prices, model prices, and pricing errors.
+- [`validation_option_error_summary.csv`](results/validation_option_error_summary.csv) - Daily and aggregate valuation error metrics.
 
  
 > **Note:** The numerical metrics reported above were calculated using `validation_option_valuation.csv` and `validation_option_error_summary.csv`. The generated daily reporting files currently contain blank model/error fields and were not used for computing validation statistics.
@@ -668,11 +668,10 @@ Several factors contributed to the move:
 
 Rapid changes in implied volatility, order flow, and investor sentiment create market conditions that are difficult for valuation models to capture immediately. Consequently, larger pricing deviations were observed during this session.
  
----
- 
+
 ### 2. Why Did Nifty Surge on 25 November 2026? (+469.60 Points)
  
-Following the sell-off on 23-Nov and the intervening market holiday, trading resumed on **25-Nov-2026** with the Nifty rallying approximately **469.6 points (+1.85%)**, recovering most of the earlier losses.
+After the sell-off on 23-Nov and the intervening market holiday, trading resumed on **25-Nov-2026**, with the Nifty rallying about **469.6 points (+1.85%)** and recovering most of the earlier losses.
  
 Several catalysts supported the rebound:
  
@@ -694,18 +693,17 @@ Several catalysts supported the rebound:
 ### Impact on Model Performance
 
 The sharp rebound triggered a rapid repricing of option premiums and volatility expectations. Such sudden directional moves often increase short-term valuation errors because market-implied volatility adjusts faster than historical calibration-based models.
+
  
----
+### References
  
-## References
- 
-### Validation Files
+#### Validation Files
  
 - [`validation_option_valuation.csv`](.results/validation_option_valuation.csv)
 - [`validation_option_error_summary.csv`](.results/validation_option_error_summary.csv)
 
  
-### Market Sources
+#### Market Sources
  
 - https://www.indmoney.com/blog/stocks/why-indian-stock-market-fell
 - https://timesofindia.indiatimes.com/business/india-business/why-is-stock-market-crashing-today-bse-sensex-nifty50-down-on-november-23-2026-top-reasons-explained
