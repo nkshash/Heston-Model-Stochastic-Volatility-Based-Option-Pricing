@@ -573,9 +573,9 @@ The CE and PE market-vs-Heston plots compare model prices with market prices aga
  
 The validation dataset contains **3,178 option quotes** spanning **20-Nov-2026 to 27-Nov-2026**. Aggregating quote-level pricing errors across all dates yields an overall **Mean Absolute Error (MAE) of 11.81 points**, **Root Mean Squared Error (RMSE) of 16.93 points**, **bias of −5.42 points**, and **Median Absolute Error of 7.47 points**. Since
 
-\[
+$\[
 \text{Error} = \text{Model Price} - \text{Market Price}
-\]
+\]$
 
 the negative bias indicates that, on average, the model produced option values below observed market prices during the validation period.
 
