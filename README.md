@@ -161,29 +161,29 @@ def heston_cf(u, S, T, r, q, params):
 
 `heston_cf(-1j, S, T, r, q, params)` evaluates the function at \(u=-i\). Since \(e^{(-i)i\log S_T}=S_T\), this value is the risk-neutral expected terminal spot, \(\mathbb{E}[S_T]\), used to normalize the first Fourier probability below.
 
-#### 3. `heston_price`: Fourier price of a call or put
+### 3. `heston_price`: Fourier price of a call or put
 
 The scalar pricer uses the Heston characteristic function and the Fourier representation of European option prices. It first computes two risk-neutral probabilities:
 
-$[
-P_2 = \frac12 + \frac{1}{\pi}\int_0^\infty
-\operatorname{Re}\!\left[
+$$
+P_2 = \frac{1}{2} + \frac{1}{\pi}\int_0^\infty
+\operatorname{Re}\left[
 \frac{e^{-iu\log K}\phi(u)}{iu}
-\right]du,
-\]$
+\right]du
+$$
 
-$[
-P_1 = \frac12 + \frac{1}{\pi}\int_0^\infty
-\operatorname{Re}\!\left[
+$$
+P_1 = \frac{1}{2} + \frac{1}{\pi}\int_0^\infty
+\operatorname{Re}\left[
 \frac{e^{-iu\log K}\phi(u-i)}{iu\,\phi(-i)}
-\right]du.
-\]$
+\right]du
+$$
 
-Here \(K\) is the strike. \(P_2\) is associated with the risk-neutral probability of finishing above the strike; \(P_1\) is the corresponding probability under the share-price-weighted measure. The call price is then
+Here, $K$ is the strike. $P_2$ is associated with the risk-neutral probability of finishing above the strike; $P_1$ is the corresponding probability under the share-price-weighted measure. The call price is then
 
-$[
-C = S e^{-qT}P_1 - K e^{-rT}P_2.
-\]$
+$$
+C = S e^{-qT}P_1 - K e^{-rT}P_2
+$$
 
 The function's implementation is:
 
