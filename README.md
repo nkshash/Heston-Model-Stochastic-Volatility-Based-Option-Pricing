@@ -69,14 +69,14 @@ dW₁ dW₂ = ρdt
 
 The script calibrates the five parameters to training option quotes by bounded nonlinear least squares. Its objective uses price residuals divided by spot. The saved daily MAE and RMSE are in option-price points, and bias is model price minus market price.
 
-### Code
+## Code
 
 The fit implementation is [Heston_Model_Fit.py](result/heston_reports/Heston_Model_Fit.py). It uses NumPy, pandas, SciPy, PyTorch, and Plotly. PyTorch represents complex-valued Fourier calculations as CPU tensors and prices batches of option quotes efficiently; gradients are not used. SciPy `least_squares` adjusts the five Heston parameters to minimize the spot-normalized pricing residuals within specified bounds. The script reads `./data/test.csv` for calibration and `./data/validate.csv` for held-out validation. It tries ten initial parameter guesses and keeps the candidate with the lowest calibration cost.
 
 The source script writes its reports to a `results` directory beside itself and writes the two validation CSVs to its current working directory. The supplied artifacts are in `result/heston_reports/` in this project.
 
 
-#### Heston Characteristic Function and Scalar Pricer
+### Heston Characteristic Function and Scalar Pricer
 
 This note explains the `heston_cf` and `heston_price` functions used to calculate European option prices under the Heston stochastic-volatility model.
 
@@ -104,7 +104,7 @@ $[
 
 where $\(v_0\)$ is the initial variance, $\(\kappa\)$ is the speed at which variance reverts toward its long-run level, $\(\theta\)$, $\(\sigma\)$ is the volatility of variance, and $\(\rho\)$ is the correlation between the price and variance shocks. The input `T` is time to expiry in years.
 
-#### 2. `heston_cf`: characteristic function
+### 2. `heston_cf`: characteristic function
 
 The characteristic function of the log price at expiry is
 
@@ -242,7 +242,7 @@ def heston_price(S, K, T, r, q, option_type, params):
 
 The code expects positive `S`, `K`, and model parameters with `sigma > 0`. The calibration script supplies bounded parameter values. Rates must use the same annual convention as `T` in years. Fourier integration is numerical, so results can depend on integration accuracy and parameter regimes. In particular, the code does not inspect or report the error estimates returned by `quad`; high-accuracy applications should monitor those estimates and compare prices with independent checks such as put-call parity and no-arbitrage bounds.
 
-### Batched Heston Pricing with PyTorch
+## Batched Heston Pricing with PyTorch
 
 This note explains `heston_cf_batch` and `heston_prices_batch`, which evaluate Heston characteristic functions and option prices for many contracts together. Batch pricing is useful during calibration because an optimizer repeatedly needs model prices for a large set of market quotes.
 
