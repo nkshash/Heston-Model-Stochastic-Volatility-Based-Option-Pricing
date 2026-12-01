@@ -559,7 +559,6 @@ Open these local report URLs from the project folder:
 - [Call market vs. Heston validation plot](https://nkshash.github.io/Heston-Model-Stochastic-Volatility-Based-Option-Pricing/results/validation_ce_market_vs_heston.html)
 - [Put market vs. Heston validation plot](https://nkshash.github.io/Heston-Model-Stochastic-Volatility-Based-Option-Pricing/results/validation_pe_market_vs_heston.html)
 
-The supporting tables are [daily fit parameters and calibration errors](results/heston_reports/daily_heston_fit_results.csv), [supplied validation error summary](results/heston_reports/validation_option_error_summary.csv), and [supplied per-option validation valuations](results/heston_reports/validation_option_valuation.csv). The `daily_option_error_summary.csv` and `daily_option_valuation.csv` files are separate artifacts with blank model-price/error fields; the numerical validation analysis below uses the supplied `validation_*.csv` files.
 
 ## Error Analysis
 
