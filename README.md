@@ -104,7 +104,7 @@ $[
 
 where \(v_0\) is the initial variance, \(\kappa\) is the speed at which variance reverts toward its long-run level, \(\theta\), \(\sigma\) is the volatility of variance, and \(\rho\) is the correlation between the price and variance shocks. The input `T` is time to expiry in years.
 
-## 2. `heston_cf`: characteristic function
+#### 2. `heston_cf`: characteristic function
 
 The characteristic function of the log price at expiry is
 
