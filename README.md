@@ -152,14 +152,14 @@ def heston_cf(u, S, T, r, q, params):
 #### Meaning of the calculations
 
 - `iu = 1j * u` forms \(iu\), the Fourier argument used in the characteristic function.
-- `b` and `d` are intermediate terms derived from the variance dynamics and the correlation \(\rho\). `d` contains a complex square root.
+- `b` and `d` are intermediate terms derived from the variance dynamics and the correlation $\(\rho\)$. `d` contains a complex square root.
 - The sign adjustment on `d` chooses a consistent square-root branch. This matters because complex logarithms and square roots are multivalued; inconsistent branches can create discontinuities or unstable prices.
 - `g` and `exp_dt` are intermediate terms used to express the time-dependent solution compactly.
 - `C` contains the deterministic log-spot and risk-neutral carry \((r-q)T\), together with the long-run variance contribution.
 - `D * v0` captures how the starting variance affects the distribution of the log price at expiry.
-- The final exponential is the characteristic function value \(\phi(u)\).
+- The final exponential is the characteristic function value $\(\phi(u)\)$.
 
-`heston_cf(-1j, S, T, r, q, params)` evaluates the function at \(u=-i\). Since \(e^{(-i)i\log S_T}=S_T\), this value is the risk-neutral expected terminal spot, \(\mathbb{E}[S_T]\), used to normalize the first Fourier probability below.
+`heston_cf(-1j, S, T, r, q, params)` evaluates the function at \(u=-i\). Since $\(e^{(-i)i\log S_T}=S_T\)$, this value is the risk-neutral expected terminal spot, $\(\mathbb{E}[S_T]\)$, used to normalize the first Fourier probability below.
 
 ### 3. `heston_price`: Fourier price of a call or put
 
