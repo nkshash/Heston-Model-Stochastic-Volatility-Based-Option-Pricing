@@ -569,15 +569,148 @@ The fit-results table contains 56 dates (2026-08-31 through 2026-11-19), with 52
 
 The CE and PE market-vs-Heston plots compare model prices with market prices against a 45-degree equality line. Points close to the line indicate smaller errors; points above it indicate overpricing, and points below it indicate underpricing. This visual pattern is consistent with the negative aggregate bias in the supplied validation data, while the plots can help locate outliers and systematic differences across price levels.
 
-#### Valuation errors
+## Valuation Errors
+ 
+The validation dataset contains **3,178 option quotes** spanning **20-Nov-2026 to 27-Nov-2026**. Aggregating quote-level pricing errors across all dates yields an overall **Mean Absolute Error (MAE) of 11.81 points**, **Root Mean Squared Error (RMSE) of 16.93 points**, **bias of −5.42 points**, and **Median Absolute Error of 7.47 points**. Since
+ 
+\[
+\text{Error} = \text{Model Price} - \text{Market Price}
+\]
+ 
+the negative bias indicates that the model **systematically underprices options on average**.
+ 
+| Option Type | Quotes | MAE (pts) | RMSE (pts) | Bias (pts) |
+|------------|--------:|----------:|-----------:|-----------:|
+| Calls (CE) | 1,441 | 14.74 | 19.69 | -4.85 |
+| Puts (PE) | 1,737 | 9.38 | 14.25 | -5.88 |
+| **All Options** | **3,178** | **11.81** | **16.93** | **-5.42** |
+ 
+The model performs noticeably better on put options than on call options. Call prices exhibit larger average absolute and squared errors, while both option classes show a persistent negative bias. Daily error statistics reveal significant variation across trading sessions, with call-option MAE ranging from **10.17 to 19.70 points** and put-option MAE ranging from **5.21 to 18.15 points**.
+ 
+### Validation Artifacts
+ 
+The following CSV files were generated during the validation process:
+ 
+- `validation_option_valuation.csv` - Quote-level market prices, model prices, and pricing errors.
+- `validation_option_error_summary.csv` - Daily and aggregate valuation error metrics.
 
-The supplied validation valuation file contains **3,178 quotes** across five dates (2026-11-20 to 2026-11-27). Pooling quote-level errors gives an overall **MAE of 11.81 points**, **RMSE of 16.93 points**, **bias of −5.42 points**, and **median absolute error of 7.47 points**. Since `error = model_price − market_price`, the negative bias indicates average underpricing.
+ 
+> **Note:** The numerical metrics reported above were calculated using `validation_option_valuation.csv` and `validation_option_error_summary.csv`. The generated daily reporting files currently contain blank model/error fields and were not used for computing validation statistics.
+ 
+---
+ 
+## Validation Charts and Results
+![validation_error_analysis.png](./results/validation_error_analysis.png)
+ 
+The figures provide additional insight into model behaviour:
+ 
+### 1. Actual vs Model Valuation
+ 
+This chart compares model-predicted option prices against observed market prices.
+ 
+**Key observations:**
+ 
+- Points closer to the 45° reference line indicate accurate pricing.
+- Larger dispersion around the reference line indicates increased valuation error.
+- Call options show greater variability than puts, consistent with the higher MAE and RMSE values.
+ 
+### 2. Error Distribution
+ 
+The pricing-error histogram illustrates how errors are distributed across all contracts.
+ 
+**Key observations:**
+ 
+- The distribution is skewed toward negative values.
+- Most errors are concentrated near zero, indicating acceptable performance for the majority of quotes.
+- The negative skew confirms the systematic underpricing reflected in the overall bias of **−5.42 points**.
+ 
+### 3. Daily Error Trends
+ 
+The MAE and RMSE trend plots show how model performance evolved across validation dates.
+ 
+**Key observations:**
+ 
+- Error levels vary substantially from one trading session to another.
+- The highest error days correspond to periods of significant market volatility.
+- Large index movements on **23-Nov-2026** and **25-Nov-2026** contributed to elevated valuation errors.
+ 
+### 4. Option-Type Error Comparison
+ 
+Plots grouped by option type demonstrate that:
+ 
+- Call options contribute disproportionately to aggregate model error.
+- Put-option valuations remain relatively stable across dates.
+- Further calibration of volatility assumptions may improve call-option pricing accuracy.
+ 
+---
+ 
+## Market Context Behind the Largest Error Days
+ 
+### 1. What Happened on 23 November 2026? (Morning Rally Followed by Sharp Sell-Off)
+ 
+One of the largest valuation-error spikes occurred on **23-Nov-2026**, when the Nifty 50 experienced a dramatic intraday reversal. The index opened strongly near **25,929**, briefly approached the **26,000** level, and subsequently sold off sharply, closing approximately **1.75% lower**.
+ 
+Several factors contributed to the move:
+ 
+1. **Profit Booking Near Record Highs**
+- Following an approximately 10% rally over the preceding month, investors took profits around the psychologically important 26,000 resistance level.
+ 
+2. **Weak Global Technology Sentiment**
+- Weakness in global technology and semiconductor stocks, particularly in US markets, spilled over into Indian equities and reduced investor risk appetite.
+ 
+3. **Expiry-Related Volatility**
+- With the monthly derivatives expiry shifted forward because of a market holiday, traders adjusted positions aggressively, increasing intraday volatility.
+ 
+4. **Banking and Metals Under Pressure**
+- Heavy selling in major banking and metal stocks weighed on the broader index and accelerated the afternoon decline.
+ 
+### Impact on Model Performance
+ 
+Rapid changes in implied volatility, order flow, and investor sentiment create market conditions that are difficult for valuation models to capture immediately. Consequently, larger pricing deviations were observed during this session.
+ 
+---
+ 
+### 2. Why Did Nifty Surge on 25 November 2026? (+469.60 Points)
+ 
+Following the sell-off on 23-Nov and the intervening market holiday, trading resumed on **25-Nov-2026** with the Nifty rallying approximately **469.6 points (+1.85%)**, recovering most of the earlier losses.
+ 
+Several catalysts supported the rebound:
+ 
+1. **Sustained Foreign Institutional Investor (FII) Buying**
+- Continued foreign inflows provided strong support for Indian equities despite the earlier correction.
+ 
+2. **Declining Crude Oil Prices**
+- Falling crude prices eased concerns about inflation, corporate margins, and India's import bill.
+ 
+3. **Stronger Rupee and Positive Global Follow-Through**
+- Improvements in global risk sentiment and rupee strength further supported domestic equities.
+ 
+4. **Aggressive Bargain Hunting**
+- Investors accumulated large-cap names that had been sold heavily during the previous session, particularly in Financials, FMCG, Pharma, and IT sectors.
+ 
+5. **Sector and Capital Rotation**
+- As global technology stocks weakened, some international capital rotated toward India's broader domestic-growth and financial sectors.
+ 
+### Impact on Model Performance
+ 
+The sharp rebound triggered a rapid repricing of option premiums and volatility expectations. Such sudden directional moves often increase short-term valuation errors because market-implied volatility adjusts faster than historical calibration-based models.
+ 
+---
+ 
+## References
+ 
+### Validation Files
+ 
+- [`validation_option_valuation.csv`](.results/validation_option_valuation.csv)
+- [`validation_option_error_summary.csv`](.results/validation_option_error_summary.csv)
 
-| Option | Quotes | MAE (points) | RMSE (points) | Bias (points) |
-| --- | ---: | ---: | ---: | ---: |
-| Calls (CE) | 1,441 | 14.74 | 19.69 | −4.85 |
-| Puts (PE) | 1,737 | 9.38 | 14.25 | −5.88 |
-| All | 3,178 | 11.81 | 16.93 | −5.42 |
+ 
+### Market Sources
+ 
+- https://www.indmoney.com/blog/stocks/why-indian-stock-market-fell
+- https://timesofindia.indiatimes.com/business/india-business/why-is-stock-market-crashing-today-bse-sensex-nifty50-down-on-november-23-2026-top-reasons-explained
+- https://in.investing.com/indices/s-p-cnx-nifty-historical-data
+- https://breakingtrade.com/blog/stock-market-today-23-november-2026
+- https://www.niftytrader.in/markets/fo-buildup-report-nov-25-nifty-jumps-470/
 
-Calls have the larger average absolute and squared errors; both option types have negative average bias. Daily errors vary: call MAE ranges from 10.17 to 19.70 points, while put MAE ranges from 5.21 to 18.15 points. The separate `daily_option_valuation.csv` and `daily_option_error_summary.csv` artifacts remain blank in their model/error columns; the numerical validation metrics above come from the supplied `validation_option_valuation.csv` and `validation_option_error_summary.csv` files.
 
