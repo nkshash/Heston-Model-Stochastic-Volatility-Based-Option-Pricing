@@ -242,6 +242,186 @@ def heston_price(S, K, T, r, q, option_type, params):
 
 The code expects positive `S`, `K`, and model parameters with `sigma > 0`. The calibration script supplies bounded parameter values. Rates must use the same annual convention as `T` in years. Fourier integration is numerical, so results can depend on integration accuracy and parameter regimes. In particular, the code does not inspect or report the error estimates returned by `quad`; high-accuracy applications should monitor those estimates and compare prices with independent checks such as put-call parity and no-arbitrage bounds.
 
+### Batched Heston Pricing with PyTorch
+
+This note explains `heston_cf_batch` and `heston_prices_batch`, which evaluate Heston characteristic functions and option prices for many contracts together. Batch pricing is useful during calibration because an optimizer repeatedly needs model prices for a large set of market quotes.
+
+#### 1. Theory: Heston characteristic function
+
+Under the risk-neutral measure, the underlying price and instantaneous variance follow
+
+$$
+dS_t = (r-q)S_t\,dt + \sqrt{v_t}S_t\,dW_t^S,
+\qquad
+dv_t = \kappa(\theta-v_t)\,dt + \sigma\sqrt{v_t}\,dW_t^v,
+$$
+
+with correlation $dW_t^S dW_t^v = \rho\,dt$. The parameters are initial variance $v_0$, mean-reversion speed $\kappa$, long-run variance $\theta$, volatility of variance $\sigma$, and price/variance correlation $\rho$.
+
+The characteristic function of log spot at expiry is
+
+$$
+\phi(u;S,T,r,q) = \mathbb{E}\left[e^{iu\log S_T}\right]
+                  = \exp\left(C(u,T) + D(u,T)v_0\right).
+$$
+
+The code computes this closed-form characteristic function. Here `r` is the risk-free rate, `d` is the dividend yield (named `q` in the equations), and `time` is time to expiry in years.
+
+#### 2. `heston_cf_batch`: vectorized characteristic function
+
+```python
+def heston_cf_batch(u, spot, time, r, d, params):
+    v0, kappa, theta, sigma, rho = params
+
+    u = u.to(torch.complex128)
+    iu = 1j * u
+    drift = r - d
+
+    b = kappa - rho * sigma * iu
+    root = torch.sqrt(b**2 + sigma**2 * (u**2 + iu))
+    root = torch.where(root.real < 0, -root, root)
+
+    g = (b - root) / (b + root)
+    exp_dt = torch.exp(-root * time)
+
+    C = (
+        iu * (torch.log(spot) + drift * time)
+        + (kappa * theta / sigma**2)
+        * ((b - root) * time - 2 * torch.log((1 - g * exp_dt) / (1 - g)))
+    )
+
+    D = (
+        (b - root) / sigma**2
+        * (1 - exp_dt) / (1 - g * exp_dt)
+    )
+
+    return torch.exp(C + D * v0)
+```
+
+#### What it calculates
+
+- `u` is converted to complex double precision (`complex128`) because the Fourier argument and characteristic-function values are complex.
+- `drift = r - d` is the risk-neutral carry rate after the dividend yield is deducted.
+- `b` and `root` are intermediate terms in the analytic Heston solution. The root is complex; the `torch.where` step selects the branch whose real part is nonnegative to help keep the formula consistent.
+- `g` and `exp_dt` are intermediate quantities used to express the time dependence compactly.
+- `C` includes the initial spot and risk-neutral carry, plus a term determined by the long-run variance dynamics.
+- `D` is the coefficient multiplying the initial variance `v0`.
+- The function returns $\phi(u)=\exp(C+Dv_0)$ for each broadcast combination of inputs.
+
+PyTorch broadcasting is what makes this function batch-oriented. For example, a spot tensor of shape `(B, 1)` and a Fourier-frequency tensor of shape `(1, N)` combine into calculations of shape `(B, N)`: one row per quote and one column per frequency node. `B` is the number of quotes in a batch and `N` is the number of quadrature nodes.
+
+#### 3. Fourier pricing theory
+
+For each quote, the call price is calculated from two Fourier probabilities:
+
+$$
+P_2 = \frac{1}{2} + \frac{1}{\pi}\int_0^\infty
+\mathrm{Re}\left[\frac{e^{-iu\log K}\phi(u)}{iu}\right]du,
+$$
+
+$$
+P_1 = \frac{1}{2} + \frac{1}{\pi}\int_0^\infty
+\mathrm{Re}\left[\frac{e^{-iu\log K}\phi(u-i)}{iu\,\phi(-i)}\right]du.
+$$
+
+Then
+
+$$
+C = S e^{-qT}P_1 - K e^{-rT}P_2,
+\qquad
+P = C - S e^{-qT} + K e^{-rT}.
+$$
+
+The second expression is put-call parity. In the implementation, `d` is used for $q$, `time` for $T$, and `strike` for $K.
+
+#### 4. `heston_prices_batch`: batch Fourier pricer
+
+```python
+@torch.no_grad()
+def heston_prices_batch(spot, strike, time, r, d, option_type, params):
+    spot = torch.as_tensor(spot, dtype=torch.float64, device=device)
+    strike = torch.as_tensor(strike, dtype=torch.float64, device=device)
+    time = torch.as_tensor(time, dtype=torch.float64, device=device)
+    r = torch.as_tensor(r, dtype=torch.float64, device=device)
+    d = torch.as_tensor(d, dtype=torch.float64, device=device)
+    params = torch.as_tensor(params, dtype=torch.float64, device=device)
+
+    if r.ndim == 0:
+        r = r.expand_as(spot)
+    if d.ndim == 0:
+        d = d.expand_as(spot)
+
+    S, K = spot[:, None], strike[:, None]
+    T = time[:, None]
+    rate, dividend = r[:, None], d[:, None]
+
+    u = u_nodes[None, :].to(torch.complex128)
+    weights = u_weights[None, :]
+
+    phi2 = heston_cf_batch(u, S, T, rate, dividend, params)
+    phi1 = heston_cf_batch(u - 1j, S, T, rate, dividend, params)
+
+    u_minus_i = torch.full(
+        (len(spot), 1), -1j, dtype=torch.complex128, device=device
+    )
+    phi_minus_i = heston_cf_batch(
+        u_minus_i, S, T, rate, dividend, params
+    )
+
+    phase = torch.exp(-1j * u * torch.log(K))
+    denominator = 1j * u
+
+    p2 = 0.5 + torch.sum(
+        weights * torch.real(phase * phi2 / denominator), dim=1
+    ) / np.pi
+
+    p1 = 0.5 + torch.sum(
+        weights * torch.real(
+            phase * phi1 / (denominator * phi_minus_i)
+        ), dim=1
+    ) / np.pi
+
+    call = (
+        spot * torch.exp(-d * time) * p1
+        - strike * torch.exp(-r * time) * p2
+    )
+    put = call - spot * torch.exp(-d * time) + strike * torch.exp(-r * time)
+
+    is_call = torch.as_tensor(
+        np.char.upper(np.char.strip(np.asarray(option_type).astype(str))) == "CE",
+        dtype=torch.bool,
+        device=torch.device("cpu"),
+    )
+
+    return torch.where(is_call, call, put)
+```
+
+#### Step-by-step details
+
+1. **Prepare inputs.** Spot, strike, time, rates, dividend yields, and parameters are converted to `float64` tensors on `device`. This implementation configures `device` as CPU.
+2. **Expand shared rates.** If `r` or `d` is a scalar, `expand_as(spot)` repeats it logically to match each quote. This allows either one rate/yield for the batch or one value per quote.
+3. **Add broadcast dimensions.** `spot[:, None]`, `strike[:, None]`, and `time[:, None]` become `(B, 1)`. The precomputed `u_nodes[None, :]` and `u_weights[None, :]` have shape `(1, N)`. Arithmetic broadcasts them to `(B, N)` without a Python loop over quotes.
+4. **Evaluate characteristic functions.** `phi2` uses $u$ for $P_2$. `phi1` uses $u-i$ for $P_1$. `phi_minus_i` evaluates at $-i$ once per quote to normalize $P_1$.
+5. **Build the strike phase.** `phase` is $e^{-iu\log K}$ for each quote and frequency. `denominator` is $iu$.
+6. **Approximate the integrals.** `torch.real` takes the real part required by the Fourier formulas. Multiplication by `weights` and summation over `dim=1` perform the quadrature for every quote. The nodes and weights are precomputed Gauss-Legendre values mapped from $[-1,1]$ to the finite interval $[0, u_{\max}]$; in the supplied script, $u_{\max}=1000$ and there are 1024 nodes. This is a numerical approximation to the infinite integral.
+7. **Calculate call and put values.** The discounted call formula uses the computed `p1` and `p2`; put values follow from put-call parity.
+8. **Select option type.** The Boolean `is_call` mask is true for labels equal to `CE` after trimming whitespace and converting to uppercase. `torch.where` chooses call prices for those entries and put prices for all other labels. The function expects only `CE` and `PE`; it does not raise an error for an unrecognized label.
+
+`@torch.no_grad()` disables PyTorch autograd while the function runs. The calibration code passes prices to SciPy's optimizer, which estimates derivatives numerically, so a PyTorch gradient graph is unnecessary and would consume extra memory.
+
+#### 5. Inputs and assumptions
+
+| Argument | Meaning | Expected form |
+| --- | --- | --- |
+| `spot` | Underlying spot prices | Positive array/tensor of length `B` |
+| `strike` | Strike prices | Positive array/tensor of length `B` |
+| `time` | Time to expiry | Array/tensor of length `B`, in years |
+| `r` | Continuously compounded risk-free rates | Scalar or length `B` |
+| `d` | Continuous dividend yields | Scalar or length `B` |
+| `option_type` | Option side | Length `B`, containing `CE` or `PE` |
+| `params` | Heston parameters | `(v0, kappa, theta, sigma, rho)` |
+
+The implementation assumes positive spot and strike, valid Heston parameters (in particular `sigma > 0`), matching batch lengths, and rates expressed annually to match time in years. Because it truncates the integral at `u_max` and uses a finite number of nodes, pricing accuracy depends on the quadrature range and resolution. The function returns CPU tensors in this configured workflow.
 
 ### Results
 
