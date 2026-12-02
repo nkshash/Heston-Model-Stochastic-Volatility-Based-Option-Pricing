@@ -841,6 +841,20 @@ The sharp rebound triggered a rapid repricing of option premiums and volatility 
 - https://breakingtrade.com/blog/stock-market-today-23-november-2026
 - https://www.niftytrader.in/markets/fo-buildup-report-nov-25-nifty-jumps-470/
 
+##Black–Scholes Fitting
+
+We fit a Black–Scholes model on [test.csv](data/test.csv) to compare its pricing performance with the Heston model. The fit uses one volatility value, $\(\sigma\)$, fixed across the entire sample. For background, see [Black–Scholes](results/black_scholes.md).
+
+We use SciPy’s minimize_scalar to find the value of $\(\sigma\)$ that minimizes the mean squared pricing error across the test quotes. It numerically searches for the best value of a single parameter—in this case, sigma. The optimizer’s x field is the fitted sigma, and fun is the minimized objective value.
+
+The fit gives a sigma of about 13.35% annualized. The resulting errors are substantial, which gives us a clear baseline for comparison with Heston.
+| **Metric** | **Value** |
+| ---------- | --------------: |
+| MSE        | 1348.330756     |
+| RMSE       | 36.719624       |
+| MAE        | 25.986426       |
+| Bias       | -9.182996       |
+
 ## References
 
 ### Option Pricing Theory
