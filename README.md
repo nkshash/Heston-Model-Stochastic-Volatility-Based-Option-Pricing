@@ -855,6 +855,47 @@ The fit gives a sigma of about 13.35% annualized. The resulting errors are subst
 | MAE        | 25.986426       |
 | Bias       | -9.182996       |
 
+## Validation Error Comparison between Heston and Black-scholes model
+
+The validation summaries cover 3,178 option quotes across five valuation dates. Bias is calculated as model price minus market price: negative values indicate underpricing. MAE and RMSE are in option-price points; lower values indicate smaller errors.
+
+### Heston Model
+
+| **Option Type** | **Quotes** | **MAE (pts)** | **RMSE (pts)** | **Bias (pts)** |
+| --------------- | ---------- | ------------- | -------------- | -------------- |
+| Calls (CE)       | 1,441      | 14.74         | 19.69          | -4.85           |
+| Puts (PE)        | 1,737      | 9.38          | 14.25          | -5.88           |
+| **All Options**  | **3,178**  | **11.81**     | **16.93**      | **-5.42**       |
+
+### Black–Scholes Model
+
+| **Option Type** | **Quotes** | **MAE (pts)** | **RMSE (pts)** | **Bias (pts)** |
+| --------------- | ---------- | ------------- | -------------- | -------------- |
+| Calls (CE)       | 1,441      | 20.73         | 27.50          | -17.39          |
+| Puts (PE)        | 1,737      | 23.54         | 31.16          | -23.01          |
+| **All Options**  | **3,178**  | **22.27**     | **29.56**      | **-20.46**      |
+
+The Heston model has lower overall MAE and RMSE, and its bias is closer to zero. It also has lower MAE and RMSE for both calls and puts. Black–Scholes underprices both option types more strongly on average.
+The per-date summary data is available in [the Heston validation summary](./results/validation_option_error_summary.csv) and [the Black–Scholes validation summary](./results/bs_validation_option_error_summary.csv). Each reports quote counts, mean market and model prices, MAE, RMSE, and bias by valuation date and option type.
+
+### Bias
+Bias shows the direction of average pricing error. Values below zero indicate underpricing; values above zero indicate overpricing.
+- Calls: [Heston vs. Black–Scholes bias](./results/bias_CE.png)
+- Puts: [Heston vs. Black–Scholes bias](./results/bias_PE.png)
+Across the plotted dates, Black–Scholes bias is negative for both calls and puts. Heston bias is generally closer to zero, though the call bias on November 20 is closer to zero for Black–Scholes.
+
+### Mean Absolute Error (MAE)
+MAE is the average absolute difference between model and market prices. It measures typical error size without regard to whether the model overprices or underprices.
+- Calls: [Heston vs. Black–Scholes MAE](./results/mae_CE.png)
+- Puts: [Heston vs. Black–Scholes MAE](./results/mae_PE.png)
+Heston has lower MAE on four of the five call dates and all five put dates.
+
+### Root Mean Squared Error (RMSE)
+RMSE measures error size while giving larger errors more weight, so it is more sensitive to large misses than MAE.
+- Calls: [Heston vs. Black–Scholes RMSE](./results/rmse_CE.png)
+- Puts: [Heston vs. Black–Scholes RMSE](./results/rmse_PE.png)
+The pattern matches MAE: Heston has lower RMSE on four of the five call dates and all five put dates.
+
 ## References
 
 ### Option Pricing Theory
