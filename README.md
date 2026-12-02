@@ -841,7 +841,7 @@ The sharp rebound triggered a rapid repricing of option premiums and volatility 
 - https://breakingtrade.com/blog/stock-market-today-23-november-2026
 - https://www.niftytrader.in/markets/fo-buildup-report-nov-25-nifty-jumps-470/
 
-##Black–Scholes Fitting
+## Black–Scholes Fitting
 
 We fit a Black–Scholes model on [test.csv](data/test.csv) to compare its pricing performance with the Heston model. The fit uses one volatility value, $\(\sigma\)$, fixed across the entire sample. For background, see [Black–Scholes](results/black_scholes.md).
 
