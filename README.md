@@ -590,6 +590,9 @@ This scatter plot compares observed **market put-option prices** against the cor
 
 - The dashed diagonal line represents the ideal scenario where the model price exactly matches the market price.
 - Each blue point corresponds to a single option contract.
+- Points **above the diagonal** indicate that the Heston model overprices the option: its predicted price is higher than the market price.
+- Points **below the diagonal** indicate that the Heston model underprices the option: its predicted price is lower than the market price.
+- Points close to the diagonal have smaller pricing errors; points farther away have larger errors.
 - Most observations lie very close to the diagonal, indicating strong agreement between market prices and model valuations.
 - Small deviations from the diagonal reflect pricing errors caused by factors such as market frictions, changing volatility expectations, liquidity effects, and calibration imperfections.
 - The concentration of points near the origin suggests that a large proportion of the validation contracts have relatively low premiums.
@@ -610,6 +613,9 @@ This figure compares observed **market call-option prices** against correspondin
 **Interpretation**
 
 - As with the put-option plot, the dashed diagonal line represents perfect pricing accuracy.
+- Points **above the diagonal** indicate that the Heston model overprices the option: its predicted price is higher than the market price.
+- Points **below the diagonal** indicate that the Heston model underprices the option: its predicted price is lower than the market price.
+- Points close to the diagonal have smaller pricing errors; points farther away have larger errors.
 - The majority of observations cluster closely around the diagonal, indicating that the model successfully captures the overall relationship between market and theoretical prices.
 - Compared with put options, call-option predictions exhibit slightly greater dispersion around the 45-degree line.
 - A small number of contracts show more noticeable deviations, particularly within the medium-to-high premium range.
