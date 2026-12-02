@@ -880,20 +880,20 @@ The per-date summary data is available in [the Heston validation summary](./resu
 
 ### Bias
 Bias shows the direction of average pricing error. Values below zero indicate underpricing; values above zero indicate overpricing.
-- Calls: [Heston vs. Black–Scholes bias](./results/bias_CE.png)
-- Puts: [Heston vs. Black–Scholes bias](./results/bias_PE.png)
+![Heston vs. Black–Scholes bias](./results/bias_CE.png)
+![Heston vs. Black–Scholes bias](./results/bias_PE.png)
 Across the plotted dates, Black–Scholes bias is negative for both calls and puts. Heston bias is generally closer to zero, though the call bias on November 20 is closer to zero for Black–Scholes.
 
 ### Mean Absolute Error (MAE)
 MAE is the average absolute difference between model and market prices. It measures typical error size without regard to whether the model overprices or underprices.
-- Calls: [Heston vs. Black–Scholes MAE](./results/mae_CE.png)
-- Puts: [Heston vs. Black–Scholes MAE](./results/mae_PE.png)
+![Heston vs. Black–Scholes MAE](./results/mae_CE.png)
+![Heston vs. Black–Scholes MAE](./results/mae_PE.png)
 Heston has lower MAE on four of the five call dates and all five put dates.
 
 ### Root Mean Squared Error (RMSE)
 RMSE measures error size while giving larger errors more weight, so it is more sensitive to large misses than MAE.
-- Calls: [Heston vs. Black–Scholes RMSE](./results/rmse_CE.png)
-- Puts: [Heston vs. Black–Scholes RMSE](./results/rmse_PE.png)
+![Heston vs. Black–Scholes RMSE](./results/rmse_CE.png)
+![Heston vs. Black–Scholes RMSE](./results/rmse_PE.png)
 The pattern matches MAE: Heston has lower RMSE on four of the five call dates and all five put dates.
 
 ## References
