@@ -27,6 +27,11 @@ I built the rate and carry inputs in two ways and report results for both. Both 
 
 ### Futures-implied drift (both methods)
 
+Futures data files:
+
+- [23 November 2026 futures](data/FUTIDX_NIFTY_29-Aug-2026_TO_29-Nov-2026_23_nov.csv)
+- [29 December 2026 futures](data/FUTIDX_NIFTY_29-Aug-2026_TO_29-Nov-2026_29_dec.csv)
+
 ```text
 drift = ln(F / S) / T
 F = S × exp((r − d) × T),  so  drift = r − d
@@ -45,10 +50,7 @@ Using one contract's drift for another expiry assumes the annualised carry is th
 
 ### Method A: dividend yield and futures-implied rate
 
-Futures data files:
 
-- [23 November 2026 futures](data/FUTIDX_NIFTY_29-Aug-2026_TO_29-Nov-2026_23_nov.csv)
-- [29 December 2026 futures](data/FUTIDX_NIFTY_29-Aug-2026_TO_29-Nov-2026_29_dec.csv)
 
 Dividend yield file: [NIFTY 50 dividend yield](data/NIFTY%2050-yield-29-05-2026-to-29-11-2026.csv)
 
@@ -70,7 +72,7 @@ d = r − drift
 
 `y` is the 3-month T-bill rate (as a decimal) for the trading date. Dates without a quote use the latest earlier one (8 November uses 6 November). Here `d` is an **implied carry yield**: it reflects dividends and the futures basis, and the NSE dividend yield is not used. It ranges from about −2.9% to 10.7% in training and reaches 17.7% in validation.
 
-T-bill source: **[Fbil-T-BILL](https://www.fbil.org.in/#/home)**
+T-bill rate file: [3-month T-bill rates](data/t-bill.csv), source: [FBIL](https://www.fbil.org.in/#/home)
 
 | | Method A | Method B |
 |---|---|---|
@@ -85,6 +87,7 @@ Training data: 13,707 quotes, 31 August to 19 November 2026, expiries 17 Novembe
 - [NSE Indices historical index data, including dividend yield](https://www.niftyindices.com/reports/historical-data)
 - [NSE Indices dividend-yield methodology](https://www.nseindia.com/static/products-services/indices-dividend-yield-percent)
 - [NSE NIFTY 50 underlying information](https://www.nseindia.com/static/products-services/equity-derivatives-underlying-information-nifty-50)
+- [FBIL (T-bill benchmark rates)](https://www.fbil.org.in/#/home)
 
 
 ## Method Comparison (validation, 3,178 quotes)
@@ -110,9 +113,17 @@ Heston's median absolute error is 7.47 points under Method A and 7.46 under Meth
 
 Heston parameters under Method B are approximately `v0 = 0.0258`, `kappa = 5.06`, `theta = 0.0057`, `sigma = 0.621`, `rho = −0.382`, with a training cost of 0.0076941 from each of the ten starting points. The Feller condition (`2 × kappa × theta ≥ sigma²`) is not satisfied.
 
+**Method A output files:**
+ 
+- [`validation_option_valuation.csv`](results/validation_option_valuation.csv) - Quote-level market prices, model prices, and pricing errors.
+- [`validation_option_error_summary.csv`](results/validation_option_error_summary.csv) - Daily and aggregate valuation error metrics.
+
+**Method B output files:**
+ 
+- [`validation_option_valuation_updated.csv`](results/validation_option_valuation_updated.csv) - Quote-level market prices, model prices, and pricing errors.
+- [`validation_option_error_summary_updated.csv`](results/validation_option_error_summary_updated.csv) - Daily and aggregate valuation error metrics.
+
 > **Note:** Unless stated otherwise, the detailed tables, charts and surfaces below use Method A. Overall validation errors for Methods A and B differ only slightly.
-
-
 
 ## Heston stochastic-volatility model
 
@@ -919,7 +930,7 @@ The sharp rebound set off a rapid repricing of option premiums and volatility ex
 
 ## Black–Scholes Fitting
 
-To see how Heston really stacks up, we also fit a Black–Scholes model on [test.csv](data/test.csv) and compare their pricing performance. This fit uses a single volatility value, $\sigma$, held fixed across the whole sample. For background, see [Black–Scholes](docs/Black–Scholes model.md).
+To see how Heston really stacks up, we also fit a Black–Scholes model on [test.csv](data/test.csv) and compare their pricing performance. This fit uses a single volatility value, $\sigma$, held fixed across the whole sample. For background, see [Black–Scholes](docs/Black%E2%80%93Scholes%20model.md).
 
 We use SciPy's `minimize_scalar` to find the $\sigma$ that minimizes the mean squared pricing error across the test quotes. In other words, it numerically searches for the best value of just one parameter. The optimizer's `x` field is the fitted sigma, and `fun` is the minimized objective value.
 
