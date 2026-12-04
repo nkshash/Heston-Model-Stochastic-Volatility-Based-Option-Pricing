@@ -919,7 +919,7 @@ The sharp rebound set off a rapid repricing of option premiums and volatility ex
 
 ## Black–Scholes Fitting
 
-To see how Heston really stacks up, we also fit a Black–Scholes model on [test.csv](data/test.csv) and compare their pricing performance. This fit uses a single volatility value, $\sigma$, held fixed across the whole sample. For background, see [Black–Scholes](docs/black_scholes.md).
+To see how Heston really stacks up, we also fit a Black–Scholes model on [test.csv](data/test.csv) and compare their pricing performance. This fit uses a single volatility value, $\sigma$, held fixed across the whole sample. For background, see [Black–Scholes](docs/Black–Scholes model.md).
 
 We use SciPy's `minimize_scalar` to find the $\sigma$ that minimizes the mean squared pricing error across the test quotes. In other words, it numerically searches for the best value of just one parameter. The optimizer's `x` field is the fitted sigma, and `fun` is the minimized objective value.
 
