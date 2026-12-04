@@ -21,29 +21,81 @@ If these ideas are new to you, don't worry. I'd suggest reading the theory notes
 
 I collected the NIFTY option inputs from NSE's historical derivatives data. For each trading date, I downloaded the F&O bhavcopy from the [NSE All Reports page](https://www.nseindia.com/all-reports-derivatives) and picked out the NIFTY index option contracts I needed. The bhavcopy gives end-of-day details for each contract, such as expiry, strike, option type, close price, volume, and open interest. I matched the option observations by underlying, trade date, expiry, strike, and CE/PE type, and kept the relevant contract prices for the model.
 
-For the underlying and carry inputs, I used NIFTY futures prices and the historical NIFTY 50 dividend-yield series from [NSE Indices Historical Data](https://www.niftyindices.com/reports/historical-data). If you're curious how that yield is built, the [NSE dividend-yield methodology](https://www.nseindia.com/static/products-services/indices-dividend-yield-percent) describes it as an aggregate based on constituent dividends. The historical table reports it as `Div Yield%`, so I converted that percentage into the `bs d` input used in the Black–Scholes calculations like this:
+I used the NSE **settle price** as the market option price in both calibration and validation.
+
+I built the rate and carry inputs in two ways and report results for both. Both start from the same futures-implied drift, so the forward is identical. Only the split into `r` and `d` differs.
+
+### Futures-implied drift (both methods)
+
+```text
+drift = ln(F / S) / T
+F = S × exp((r − d) × T),  so  drift = r − d
+```
+
+`F` is the NIFTY futures settle price, `S` is the underlying value, and `T` is calendar days to the **futures** expiry divided by 365. Each option expiry takes its drift from one futures contract:
+
+| Option expiry | Futures used for drift |
+|---|---|
+| 17 Nov and 23 Nov 2026 | 23 November futures |
+| 1, 8, 15 and 22 Dec 2026 | 29 December futures |
+| 29 Dec 2026, trade dates 31 Aug to 29 Sep | 23 November futures |
+| 29 Dec 2026, trade dates from 30 Sep | 29 December futures |
+
+Using one contract's drift for another expiry assumes the annualised carry is the same across those maturities. This is a simplification.
+
+### Method A: dividend yield and futures-implied rate
+
+The dividend input comes from the historical NIFTY 50 `Div Yield%` series on [NSE Indices Historical Data](https://www.niftyindices.com/reports/historical-data):
 
 ```text
 d = ln(1 + Div Yield% / 100)
+r = drift + d
 ```
-For example, a `Div Yield%` of `1.50` gives `d = ln(1 + 1.50/100) = 0.014889`. This transformed yield is what goes into the `bs d` column (not the cash dividend amount).
 
-The futures price tells us the futures-implied risk-neutral carry, or asset drift, over the time to expiry `T`:
+For example, a yield of `1.50%` gives `d = 0.014889`. Here `r` is a futures-implied rate, not a money-market risk-free rate. It can be negative, especially near expiry, because a small futures basis is magnified when annualised (the lowest value is about −10.6%).
+
+### Method B: T-bill rate and implied carry
 
 ```text
-μ_futures = ln(F / S) / T
+r = ln(1 + y × 91/365) × 365/91
+d = r − drift
 ```
 
-Here, `F` is the NIFTY futures price, `S` is the NIFTY spot index level at the same time, and `T` is the year fraction to the futures expiry. With a continuously compounded risk-free rate `r` and the transformed dividend input `d`, cost of carry gives us:
+`y` is the 3-month T-bill rate (as a decimal) for the trading date. Dates without a quote use the latest earlier one (8 November uses 6 November). Here `d` is an **implied carry yield**: it reflects dividends and the futures basis, and the NSE dividend yield is not used. It ranges from about −2.9% to 10.7% in training and reaches 17.7% in validation.
 
-```text
-F = S × exp((r − d) × T)
-μ = r − d = ln(F / S) / T
-d = ln(1 + Div Yield% / 100)
-```
+T-bill source: **[add the name and download link of your T-bill file]**
 
+| | Method A | Method B |
+|---|---|---|
+| Training file | `data/test.csv` | `data/train_tbill.csv` |
+| Validation file | `data/validate.csv` | `data/validate_tbill.csv` |
 
-So I used the futures/spot relationship to estimate the risk-neutral drift, and the transformed historical NIFTY dividend yield as the dividend input. If you're using the rate and dividend-yield inputs directly, `r − d` is the equivalent risk-neutral drift. Just remember to keep dates and expiries aligned across the spot, futures, rate, dividend yield, and option observations. Also keep in mind that futures carry can reflect market frictions and discrete dividend expectations too, so treat it as an implied estimate for that maturity, not a forecast of the index's real-world return.
+Training data: 13,707 quotes, 31 August to 19 November 2026, expiries 17 November to 29 December 2026. Validation data: 3,178 quotes, 20 to 27 November 2026.
+
+## Method Comparison (validation, 3,178 quotes)
+
+MAE, RMSE and bias are in option-price points. Bias is model price minus market price.
+
+| Model | Method | Option type | MAE | RMSE | Bias |
+|---|---|---|---:|---:|---:|
+| Heston | A | CE | 14.74 | 19.69 | −4.85 |
+| Heston | A | PE | 9.38 | 14.25 | −5.88 |
+| Heston | A | **All** | **11.81** | **16.93** | **−5.42** |
+| Heston | B | CE | 14.71 | 19.67 | −4.75 |
+| Heston | B | PE | 9.29 | 14.05 | −5.79 |
+| Heston | B | **All** | **11.75** | **16.83** | **−5.32** |
+| Black–Scholes | A | CE | 20.73 | 27.50 | −17.39 |
+| Black–Scholes | A | PE | 23.54 | 31.16 | −23.01 |
+| Black–Scholes | A | **All** | **22.27** | **29.56** | **−20.46** |
+| Black–Scholes | B | CE | 20.98 | 27.81 | −17.73 |
+| Black–Scholes | B | PE | 23.79 | 31.51 | −23.26 |
+| Black–Scholes | B | **All** | **22.52** | **29.89** | **−20.75** |
+
+Heston's median absolute error is 7.47 points under Method A and 7.46 under Method B. The differences between methods are small, as expected with an unchanged forward.
+
+Heston parameters under Method B are approximately `v0 = 0.0258`, `kappa = 5.06`, `theta = 0.0057`, `sigma = 0.621`, `rho = −0.382`, with a training cost of 0.0076941 from each of the ten starting points. The Feller condition (`2 × kappa × theta ≥ sigma²`) is not satisfied.
+
+**The detailed tables, charts and surfaces later in this README are from Method A unless stated otherwise.**
 
 ### Data sources
 
@@ -71,7 +123,7 @@ The script calibrates the five parameters to the training option quotes using bo
 
 ## Implementation code
 
-You'll find the fitting code in [Heston_Model_Fit.py](Heston_Model_Fit.py). It uses NumPy, pandas, SciPy, PyTorch, and Plotly. PyTorch handles the complex-valued Fourier calculations as CPU tensors and prices batches of option quotes efficiently (we don't use gradients). SciPy's `least_squares` then adjusts the five Heston parameters, within set bounds, to shrink the spot-normalized pricing residuals. The script reads `./data/test.csv` for calibration and `./data/validate.csv` for held-out validation. It tries ten different initial parameter guesses and keeps whichever ends up with the lowest calibration cost.
+You'll find the fitting code in [Heston_Model_Fit.py](Heston_Model_Fit.py). It uses NumPy, pandas, SciPy, PyTorch, and Plotly. PyTorch handles the complex-valued Fourier calculations as CPU tensors and prices batches of option quotes efficiently (we don't use gradients). SciPy's `least_squares` then adjusts the five Heston parameters, within set bounds, to shrink the spot-normalized pricing residuals. The script reads its calibration and validation files from the paths set in the code; point these to the files for Method A or Method B. It tries ten different initial parameter guesses and keeps whichever ends up with the lowest calibration cost.
 
 When you run the source script, it writes its reports to a `results` directory beside itself and saves the two validation CSVs to your current working directory. All the result files supplied with this project are in the `results/` folder.
 
@@ -861,15 +913,15 @@ To see how Heston really stacks up, we also fit a Black–Scholes model on [test
 
 We use SciPy's `minimize_scalar` to find the $\sigma$ that minimizes the mean squared pricing error across the test quotes. In other words, it numerically searches for the best value of just one parameter. The optimizer's `x` field is the fitted sigma, and `fun` is the minimized objective value.
 
-The fit gives a sigma of about 13.35% annualized. The errors are sizeable, which makes this a clear baseline to compare Heston against.
-| **Metric** | **Value** |
-| ---------- | --------------: |
-| MSE        | 1348.330756     |
-| RMSE       | 36.719624       |
-| MAE        | 25.986426       |
-| Bias       | -9.182996       |
+The fit gives an annualised sigma of about 13.35% under Method A and 13.31% under Method B. The errors are sizeable, which makes this a clear baseline to compare Heston against.
+| **Training metric** | **Method A** | **Method B** |
+|---|---:|---:|
+| MSE | 1348.33 | 1400.92 |
+| RMSE | 36.72 | 37.43 |
+| MAE | 25.99 | 26.43 |
+| Bias | −9.18 | −9.18 |
 
-## Validation Error Comparison between Heston and Black-scholes model
+## Validation Error Comparison between Heston and Black–Scholes (Method A)
 
 The validation summaries cover 3,178 option quotes across five valuation dates. Bias is model price minus market price, so negative values mean underpricing. MAE and RMSE are in option-price points, and lower is better.
 
