@@ -34,7 +34,7 @@ F = S × exp((r − d) × T),  so  drift = r − d
 
 `F` is the NIFTY futures settle price, `S` is the underlying value, and `T` is calendar days to the **futures** expiry divided by 365. Each option expiry takes its drift from one futures contract:
 
-| Option expiry | Futures used for drift |
+| Option expiry | Futures used for drift | 
 |---|---|
 | 17 Nov and 23 Nov 2026 | 23 November futures |
 | 1, 8, 15 and 22 Dec 2026 | 29 December futures |
@@ -44,6 +44,13 @@ F = S × exp((r − d) × T),  so  drift = r − d
 Using one contract's drift for another expiry assumes the annualised carry is the same across those maturities. This is a simplification.
 
 ### Method A: dividend yield and futures-implied rate
+
+Futures data files:
+
+- [23 November 2026 futures](data/FUTIDX_NIFTY_29-Aug-2026_TO_29-Nov-2026_23_nov.csv)
+- [29 December 2026 futures](data/FUTIDX_NIFTY_29-Aug-2026_TO_29-Nov-2026_29_dec.csv)
+
+Dividend yield file: [NIFTY 50 dividend yield](data/NIFTY%2050-yield-29-05-2026-to-29-11-2026.csv)
 
 The dividend input comes from the historical NIFTY 50 `Div Yield%` series on [NSE Indices Historical Data](https://www.niftyindices.com/reports/historical-data):
 
@@ -72,6 +79,14 @@ T-bill source: **[Fbil-T-BILL](https://www.fbil.org.in/#/home)**
 
 Training data: 13,707 quotes, 31 August to 19 November 2026, expiries 17 November to 29 December 2026. Validation data: 3,178 quotes, 20 to 27 November 2026.
 
+### Data sources
+
+- [NSE F&O reports and historical bhavcopy downloads](https://www.nseindia.com/all-reports-derivatives)
+- [NSE Indices historical index data, including dividend yield](https://www.niftyindices.com/reports/historical-data)
+- [NSE Indices dividend-yield methodology](https://www.nseindia.com/static/products-services/indices-dividend-yield-percent)
+- [NSE NIFTY 50 underlying information](https://www.nseindia.com/static/products-services/equity-derivatives-underlying-information-nifty-50)
+
+
 ## Method Comparison (validation, 3,178 quotes)
 
 MAE, RMSE and bias are in option-price points. Bias is model price minus market price.
@@ -97,12 +112,7 @@ Heston parameters under Method B are approximately `v0 = 0.0258`, `kappa = 5.06`
 
 > **Note:** Unless stated otherwise, the detailed tables, charts and surfaces below use Method A. Overall validation errors for Methods A and B differ only slightly.
 
-### Data sources
 
-- [NSE F&O reports and historical bhavcopy downloads](https://www.nseindia.com/all-reports-derivatives)
-- [NSE Indices historical index data, including dividend yield](https://www.niftyindices.com/reports/historical-data)
-- [NSE Indices dividend-yield methodology](https://www.nseindia.com/static/products-services/indices-dividend-yield-percent)
-- [NSE NIFTY 50 underlying information](https://www.nseindia.com/static/products-services/equity-derivatives-underlying-information-nifty-50)
 
 ## Heston stochastic-volatility model
 
@@ -909,7 +919,7 @@ The sharp rebound set off a rapid repricing of option premiums and volatility ex
 
 ## Black–Scholes Fitting
 
-To see how Heston really stacks up, we also fit a Black–Scholes model on [test.csv](data/test.csv) and compare their pricing performance. This fit uses a single volatility value, $\sigma$, held fixed across the whole sample. For background, see [Black–Scholes](results/black_scholes.md).
+To see how Heston really stacks up, we also fit a Black–Scholes model on [test.csv](data/test.csv) and compare their pricing performance. This fit uses a single volatility value, $\sigma$, held fixed across the whole sample. For background, see [Black–Scholes](docs/black_scholes.md).
 
 We use SciPy's `minimize_scalar` to find the $\sigma$ that minimizes the mean squared pricing error across the test quotes. In other words, it numerically searches for the best value of just one parameter. The optimizer's `x` field is the fitted sigma, and `fun` is the minimized objective value.
 
