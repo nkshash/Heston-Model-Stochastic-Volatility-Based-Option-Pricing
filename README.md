@@ -63,12 +63,12 @@ d = r − drift
 
 `y` is the 3-month T-bill rate (as a decimal) for the trading date. Dates without a quote use the latest earlier one (8 November uses 6 November). Here `d` is an **implied carry yield**: it reflects dividends and the futures basis, and the NSE dividend yield is not used. It ranges from about −2.9% to 10.7% in training and reaches 17.7% in validation.
 
-T-bill source: **[add the name and download link of your T-bill file]**
+T-bill source: **[Fbil-T-BILL](https://www.fbil.org.in/#/home)**
 
 | | Method A | Method B |
 |---|---|---|
-| Training file | `data/test.csv` | `data/train_tbill.csv` |
-| Validation file | `data/validate.csv` | `data/validate_tbill.csv` |
+| Training file | [`data/test.csv`](data/test.csv) | [`data/train_tbill.csv`](data/Train_tbill.csv) |
+| Validation file | [`data/validate.csv`](data/validate.csv) | [`data/validate_tbill.csv`](data/validate_tbill.csv) |
 
 Training data: 13,707 quotes, 31 August to 19 November 2026, expiries 17 November to 29 December 2026. Validation data: 3,178 quotes, 20 to 27 November 2026.
 
@@ -95,7 +95,7 @@ Heston's median absolute error is 7.47 points under Method A and 7.46 under Meth
 
 Heston parameters under Method B are approximately `v0 = 0.0258`, `kappa = 5.06`, `theta = 0.0057`, `sigma = 0.621`, `rho = −0.382`, with a training cost of 0.0076941 from each of the ten starting points. The Feller condition (`2 × kappa × theta ≥ sigma²`) is not satisfied.
 
-**The detailed tables, charts and surfaces later in this README are from Method A unless stated otherwise.**
+> **Note:** Unless stated otherwise, the detailed tables, charts and surfaces below use Method A. Overall validation errors for Methods A and B differ only slightly.
 
 ### Data sources
 
