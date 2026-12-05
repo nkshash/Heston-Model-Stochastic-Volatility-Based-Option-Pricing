@@ -853,8 +853,8 @@ The pricing-error histogram shows how errors are spread across all contracts.
 #### 3. Daily Error Trends
  
 The MAE and RMSE trend plots show how performance changed across the validation dates.
- 
-**Key observations:**
+
+#####**Key observations:**
  
 - Error levels vary a lot from one trading session to the next.
 - The highest-error days line up with periods of significant market volatility.
